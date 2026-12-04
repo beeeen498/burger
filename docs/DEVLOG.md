@@ -13,6 +13,21 @@ Format:
 
 ---
 
+## 2026-12-04 — Unsaved work cleaned up, pnpm only
+
+- Built:
+  - PR #1 merged: health check + feature map docs.
+  - PR #2 merged: contact section spacing now applies up to 835px (portrait tablets).
+    Checked on the Vercel preview. Review item #11 ✅.
+  - Deleted `package-lock.json`, added `"packageManager": "pnpm@11.5.0"` to `package.json`.
+    [ADR 0001](decisions/0001-pnpm-only.md). Review item #7 ✅.
+- Learned: a `webglcontextlost` handler with `preventDefault()` was in the unsaved work, but
+  three.js `WebGLRenderer` already does that internally (`WebGLRenderer.js`), so it was
+  dead code and was dropped. Check what the library already does before adding a fix.
+  `--frozen-lockfile` proves the lockfile matches `package.json`.
+- Problems: none.
+- Next: Playwright baseline (screenshots + main flows).
+
 ## 2026-12-04 — Feature map for checking and testing
 
 - Built: `docs/FEATURES.md`, a map of every feature (12 areas): what it does, files, data,
