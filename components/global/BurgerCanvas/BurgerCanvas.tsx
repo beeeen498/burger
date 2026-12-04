@@ -248,15 +248,7 @@ export default function BurgerCanvas({
     <div className={styles.canvasWrapper} style={{ opacity: ready ? 1 : 0 }}>
       <Canvas
         gl={{ antialias: true, alpha: true }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(0x000000, 0);
-
-          // handle WebGL context loss gracefully
-          const canvas = gl.domElement;
-          canvas.addEventListener("webglcontextlost", (e) => {
-            e.preventDefault();
-          });
-        }}
+        onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
         <ambientLight intensity={1.2} />
         <directionalLight position={[5, 5, 5]} intensity={2} />
