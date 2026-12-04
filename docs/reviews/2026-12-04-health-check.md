@@ -85,7 +85,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 | `react-hooks/rules-of-hooks` | 4 | see item 1 (real crash) |
 | `prefer-const` | 1 | `proxy.ts:12` |
 
-### 7. Two lockfiles ⬜
+### 7. Two lockfiles ✅ (2026-12-04, [ADR 0001](../decisions/0001-pnpm-only.md))
 - Both `package-lock.json` and `pnpm-lock.yaml` exist. The README uses pnpm.
 - **Fix:** keep `pnpm-lock.yaml`, delete `package-lock.json`, and add
   `"packageManager"` to `package.json`.
@@ -106,7 +106,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - It works today only because the effect runs later. It's fragile.
 - **Fix:** move the function to a plain module (e.g. `lib/menuUtils.ts`); it is also easy to unit test there.
 
-### 11. Uncommitted work on `main` ⬜
+### 11. Uncommitted work on `main` ✅ (2026-12-04, PR #2: contact spacing kept; the WebGL handler was dropped as redundant)
 - `components/global/BurgerCanvas/BurgerCanvas.tsx` and
   `components/homepage/Contact/Contact.module.scss` have unsaved changes on `main`.
 - **Fix:** move them to a branch, then commit or discard on purpose.
