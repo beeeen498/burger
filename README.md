@@ -94,7 +94,7 @@ This isn't a template or a tutorial follow-along. Every feature, design decision
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+ (Next.js 16 requirement; developed on Node 22)
 - A Supabase project
 
 ### Setup
@@ -108,8 +108,8 @@ cd burger
 pnpm install
 
 # Add environment variables
-cp .env.example .env.local
-# Fill in your Supabase URL and anon key
+# Create .env.local with the two variables listed below
+# (your Supabase URL and anon key)
 
 # Run development server
 pnpm dev
@@ -156,6 +156,14 @@ Row Level Security is enabled on all tables with policies for admin access and c
 - Zustand hydration timing — gate redirects on `persist.hasHydrated()` to avoid premature state reads
 - React Strict Mode double-invocation can prematurely clear data — snapshot into a `useRef`
 - Never compress GLB files in place without a backup — Draco compression can corrupt models irreversibly
+
+---
+
+## Project Docs
+
+- [Dev log](docs/DEVLOG.md): what changed, session by session
+- [Debug log](docs/DEBUG.md): solved bugs and lessons
+- [Health check (2026-12-04)](docs/reviews/2026-12-04-health-check.md): open issues and safety nets to add
 
 ---
 
