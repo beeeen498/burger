@@ -13,6 +13,17 @@ Format:
 
 ---
 
+## 2026-12-04 — Feature map for checking and testing
+
+- Built: `docs/FEATURES.md`, a map of every feature (12 areas): what it does, files, data,
+  manual check boxes, auto-test status, known issues. Plus reference tables for routes,
+  Supabase tables, browser storage keys, 3D canvases and timings. No code changed.
+- Learned: reading every component found 11 more problems the tools missed (items 18–28 in the
+  health check), e.g. admin "Add Item" uses categories the menu doesn't show.
+- Problems: none fixed yet. Health check now has 28 items.
+- Next: Playwright baseline (screenshots + main flows) before any fix, so fixes can't silently
+  change how the site looks or works.
+
 ## 2026-12-04 — Project health check
 
 - Built: full review of the project, no code changed. Results in

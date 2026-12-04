@@ -161,6 +161,7 @@ Row Level Security is enabled on all tables with policies for admin access and c
 
 ## Project Docs
 
+- [Feature map](docs/FEATURES.md): every feature, where it lives, and how to check it
 - [Dev log](docs/DEVLOG.md): what changed, session by session
 - [Debug log](docs/DEBUG.md): solved bugs and lessons
 - [Health check (2026-12-04)](docs/reviews/2026-12-04-health-check.md): open issues and safety nets to add

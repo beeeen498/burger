@@ -4,7 +4,8 @@ A review of the whole project: what can break the demo, what should be fixed,
 and which safety nets are missing. This is a demo project, so accessibility
 was out of scope.
 
-**Summary: 17 items.** 4 critical, 7 to fix, 6 safety nets to add.
+**Summary: 28 items.** 4 critical, 7 to fix, 6 safety nets to add (items 1–17, first pass),
+plus 11 more found while writing [FEATURES.md](../FEATURES.md) (items 18–28).
 
 What was run:
 
@@ -141,6 +142,87 @@ after each task and each bug fix.
 
 ---
 
+## 🔍 Found while mapping features (second pass)
+
+Found by reading every component for [FEATURES.md](../FEATURES.md).
+⚠️ = fixing it changes how the site behaves or looks, so decide first.
+
+### 18. New menu items from admin never show on the menu ⬜ 🔴
+- **Where:** `components/admin/MenuDrawer/MenuDrawer.tsx` (`CATEGORIES`, `EMPTY_ITEM.category`)
+- **What:** the drawer offers `burgers`, `specials`, `sides`, `desserts`, `breakfast`, default `burgers`.
+  The menu page only shows `single`, `meal`, `breakfast`, `extras`, `sauces`, `desserts`.
+- **Why it breaks:** "+ Add Item" saves a `burgers` item, and the menu skips it. The bun/ingredient
+  fields only appear for `burgers`/`specials`. Editing an existing `single` item shows the wrong category in the dropdown.
+- **Fix:** one shared list of categories used by both. ⚠️
+
+### 19. Checkout: failed orders look successful, and double-clicks duplicate ⬜ 🔴
+- **Where:** `components/checkout/CheckoutPage.tsx` (Place Order `onClick`)
+- **What:** if the insert into `orders` fails, it only `console.error`s and still goes to the
+  confirmation page (with no stepper). The button has no "placing…" lock.
+- **Fix:** on error, stay and show a message; disable the button while saving.
+
+### 20. Supabase errors ignored across the app ⬜
+- **Where:** admin saves (AdminMenu, MenuDrawer, AdminSettings, AdminChallenge, AdminOrders),
+  contact form, KitchenStatus, BurgerOfTheDay, CodeReveal, SecretLock, account page
+- **What:** `await supabase…` results are not checked, so "Updated! ✅" shows even when the
+  database refused (e.g. RLS, paused project). Reads fail silently into empty UI.
+- **Fix:** check `error` and show `toast.error(...)`. One small helper avoids repeating it.
+
+### 21. Footer "Contact" goes to a 404 ⬜
+- **Where:** `components/global/Footer/Footer.tsx` (`NAV_LINKS`)
+- **What:** links to `/contact`; the real target is `/#contact` (as in the nav).
+
+### 22. Cart merges different versions of the same item ⬜ ⚠️
+- **Where:** `lib/useCartStore.ts` (`addItem` matches on `id` only)
+- **What:** a 202 with extra cheese (item page) and a plain 202 (menu card) share the same
+  `id`, so they become one line, keeping the first one's price, toppings and sides.
+- **Fix:** build the cart line id from item id + ingredients + sides.
+
+### 23. Small card tilt condition is always true ⬜ ⚠️
+- **Where:** `components/menu/SmallCard/SmallCard.tsx` (`rotation` prop)
+- **What:** `item.category === "sauces" || "dessets"` is always truthy (a non-empty string), and
+  `dessets` is misspelled, so every small card gets `[0.5, 0, 0]`.
+- **Note:** fixing it **changes how extras look**. Decide which tilt you actually want.
+
+### 24. Builder share links aren't validated ⬜
+- **Where:** `components/burgerBuilder/BuildPage/BuildPage.tsx` (`parseIngredientsFromParams`),
+  same parsing copied in `BurgerOfTheDay.tsx`
+- **What:** `/build?pattyCount=999` skips the max; `?pattyCount=abc` gives `NaN`; any `bunType`
+  string is accepted. Same for the saved `burgerBuilder` in localStorage.
+- **Fix:** one zod schema in `lib/` (clamp to max, fall back to defaults), used by both. Unit-test it.
+
+### 25. Text and settings that don't match the code ⬜ (verify)
+- README says the secret menu lasts **24 h**; code says **4 h** (`lib/secretMenuUtils.ts`).
+- Admin Settings says the password "auto-expires at midnight", but `password_updated_at` is
+  written and never read in the app (check if a Supabase job does it).
+- Admin Settings mentions "checkout time slots"; checkout has none.
+- Burger of the Day: a custom build has price `$0` unless a discount is set; the
+  `burger_of_the_day_end_*` settings are fetched but the countdown always targets midnight.
+- `MenuFilters` has a "Drinks" label, but the menu has no drinks category.
+- `Nav.tsx` comment says "every 30 seconds"; the code says 3 s (MobileMenu uses 30 s).
+
+### 26. Admin challenge fields that don't appear anywhere ⬜ (verify)
+- `patty_count`, `total_attempts` and `hall_of_fame` are saved in Admin → Challenge but no public
+  page reads them. The challenge stats (2,847 attempts etc.) are hard-coded.
+- The README says the leaderboard is fetched from Supabase. Either show them or remove the fields.
+
+### 27. Challenge clouds rebuild GPU objects every render ⬜
+- **Where:** `components/challenge/ChallengeBurgerScene/ChallengeBurgerScene.tsx` (`Cloud`)
+- **What:** `new MeshToonMaterial(...)` and `new SphereGeometry(...)` run on every render and
+  are never disposed. That's a slow memory leak on the GPU.
+- **Fix:** `useMemo` them (and dispose on unmount). No visual change.
+
+### 28. Debug leftovers in production ⬜
+- `DevShortcut` (Ctrl+Shift+K) is mounted for every visitor. Fine for a demo, but only
+  render it in development if you don't want visitors to skip the trail.
+- `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`.
+
+---
+
 ## Suggested order
 
-1 → 2 → 3 → 6 (lint ignore + rules of hooks) → 5 → 11 → 7 → 14 → 16 → 12 → 13 → 9 → 10 → 15 → 8 → 4
+Safety net first (12, 13), so every fix can be checked for changes in look or behaviour:
+
+13 + 12 → 1 → 2 → 3 → 19 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 4 → 23 → 25 → 26 → 28
+
+Items marked ⚠️ change behaviour or looks on purpose: decide before fixing.
