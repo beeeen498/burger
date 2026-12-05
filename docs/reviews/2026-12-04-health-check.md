@@ -6,6 +6,25 @@ was out of scope.
 
 **Summary: 28 items.** 4 critical, 7 to fix, 6 safety nets to add (items 1–17, first pass),
 plus 11 more found while writing [FEATURES.md](../FEATURES.md) (items 18–28).
+Items 29–34 were found later by the tests and preview checks (2026-12-05).
+
+## At a glance (updated 2026-12-05)
+
+**6 of 34 done** (7, 11, 12, 13, 30, 31). **28 open:**
+
+- 🔴 **Visitors notice these: fix first**
+  1 header crash · 2 + 29 one 3D model blanks the page · 3 endless loading screen ·
+  18 admin's new items never show · 19 failed orders look successful · 34 bag stays open at checkout ·
+  21 footer Contact 404 · 32 unrounded order totals · 33 secret link shows late
+- 🧹 **Housekeeping: mostly small**
+  5 security updates · 6 lint errors · 9 missing model preload · 10 function order ·
+  14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
+  27 3D memory leak · 28 debug leftovers
+- 🤔 **Need a decision first**
+  22 cart merges versions ⚠️ · 23 small card tilt ⚠️ · 25 texts vs code · 26 unused admin fields ·
+  8 shrink 3D models (risky) · 4, 15, 24: "real shop" safety, maybe skip (permanent demo)
+
+Keep this list in step with the ✅ marks below when an item is closed.
 
 What was run:
 
