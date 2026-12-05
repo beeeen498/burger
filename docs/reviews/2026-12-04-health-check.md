@@ -264,12 +264,21 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **Fix:** also listen for `secretMenuUnlocked` and show the link. Then move the nav check in
   `e2e/flows.spec.ts` up to right after unlocking.
 
+### 34. Cart drawer stays open after "Proceed to Checkout" ⬜ 🔴
+- **Found by:** checking the PR #7 preview (2026-12-05). Already on the live site.
+- **Where:** `lib/useCartStore.ts` (`isOpen`), `components/global/CartDrawer/CartDrawer.tsx`
+- **What:** "Proceed to Checkout" is a link that changes the page, but nothing closes the drawer.
+  It stays open on `/checkout`, under the floating nav. While it's open, the page scroll is
+  blocked (`CartDrawer.tsx:32`), so checkout may not scroll either (not checked yet).
+- **Fix:** close the drawer when the page changes (or on the checkout link click).
+  Test first: open the bag → Proceed to Checkout → the drawer is gone and the page scrolls.
+
 ---
 
 ## Suggested order
 
 Safety net first (12, 13), so every fix can be checked for changes in look or behaviour:
 
-13 + 12 → 1 → 2 → 3 → 19 → 32 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 30 → 33 → 4 → 23 → 25 → 26 → 28
+13 + 12 → 1 → 2 → 3 → 19 → 34 → 32 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 30 → 33 → 4 → 23 → 25 → 26 → 28
 
 Items marked ⚠️ change behaviour or looks on purpose: decide before fixing.
