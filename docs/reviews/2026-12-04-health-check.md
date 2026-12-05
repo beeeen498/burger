@@ -118,7 +118,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 ### 12. CI ⬜
 GitHub Actions on every pull request: lint, type check, build (and tests once they exist).
 
-### 13. One Playwright smoke test 🟨 (2026-12-05: screenshot tests for 6 pages × 2 sizes; click-through flows still to do)
+### 13. One Playwright smoke test 🟨 (2026-12-05, PR #4: screenshot tests for 6 pages × 2 sizes; click-through flows still to do)
 A real browser goes through: home → menu → build a burger → checkout → confirmation.
 Mock Supabase with `page.route`. This catches crashes like item 1 before a demo.
 
@@ -183,6 +183,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **What:** `item.category === "sauces" || "dessets"` is always truthy (a non-empty string), and
   `dessets` is misspelled, so every small card gets `[0.5, 0, 0]`.
 - **Note:** fixing it **changes how extras look**. Decide which tilt you actually want.
+  2026-12-05: the intended tilt was tried on the extras and rejected. Keep `[0.5, 0, 0]` for them (see item 31).
 
 ### 24. Builder share links aren't validated ⬜
 - **Where:** `components/burgerBuilder/BuildPage/BuildPage.tsx` (`parseIngredientsFromParams`),
@@ -226,12 +227,30 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   `<Canvas>`, so only that box waits. Check with the screenshot tests (no visual change expected
   once loaded). Shrinking the models (item 8) helps too.
 
+### 30. House Sauce has no 3D model ⬜ ⚠️
+- **Found by:** checking the PR #4 preview (2026-12-05).
+- **What:** the `house-sauce` menu item points to `/3d-models/house_sauce.glb`, which doesn't exist,
+  so its card shows an empty box. `garlic_mayo.glb` and `hot_honey.glb` exist but no item uses them.
+- **Decision:** replace House Sauce with **Garlic Mayo** and **Hot Honey**. A preview with fake data
+  (database untouched) showed both models look right next to the other sauces.
+- **To do:** choose their price (House Sauce is $0.50, the other sauces $0.00), then change the
+  `menu_items` rows (database change: ask first). The admin "+ Add Item" can't save sauces yet (item 18).
+  After that, record the test data again (`pnpm e2e:record`) and update the menu screenshots.
+
+### 31. Fries look tilted on the small extras card ⬜ (on hold)
+- **Found by:** checking the PR #4 preview (2026-12-05). Only on the small card in Extras;
+  fries elsewhere (meal scenes) look fine.
+- **Tried:** the intended tilt from item 23 (`[0.3, 0.3, 0]` for extras). Rejected: it looked worse.
+- **Unclear:** in a test-browser picture at desktop size the fries looked fine, so the problem may
+  depend on device or screen size. **Next:** a screenshot from the device where it looks wrong.
+- **Related:** item 23. When fixing the typo there, keep the current tilt for extras.
+
 ---
 
 ## Suggested order
 
 Safety net first (12, 13), so every fix can be checked for changes in look or behaviour:
 
-13 + 12 → 1 → 2 → 3 → 19 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 4 → 23 → 25 → 26 → 28
+13 + 12 → 1 → 2 → 3 → 19 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 30 → 4 → 23 → 25 → 26 → 28
 
 Items marked ⚠️ change behaviour or looks on purpose: decide before fixing.

@@ -13,6 +13,19 @@ Format:
 
 ---
 
+## 2026-12-05 — PR #4 merged, menu findings
+
+- Built: PR #4 merged (screenshot tests). Health check items #30 (House Sauce has no model)
+  and #31 (fries tilt on the extras card, on hold) added; FEATURES.md 3.4 links them.
+- Learned: a preview with fake data in the test browser (`page.route`) shows a change
+  without touching the database or the code. 3D is masked in the screenshot tests,
+  so 3D looks still need a human check on the preview.
+- Problems: the first extras preview was taken before the models loaded (empty boxes):
+  wait for the `.glb` responses, then let them draw.
+- Next: House Sauce swap (price, then database), click-through tests, CI.
+
+---
+
 ## 2026-12-05 — Playwright safety net: screenshot tests
 
 - Built (branch `test/playwright-baseline`):
