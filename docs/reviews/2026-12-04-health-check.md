@@ -6,18 +6,17 @@ was out of scope.
 
 **Summary: 28 items.** 4 critical, 7 to fix, 6 safety nets to add (items 1–17, first pass),
 plus 11 more found while writing [FEATURES.md](../FEATURES.md) (items 18–28).
-Items 29–34 were found later by the tests and preview checks (2026-12-05).
+Items 29–35 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**6 of 34 done** (7, 11, 12, 13, 30, 31). **28 open:**
+**13 of 35 done** (1, 7, 9, 11, 12, 13, 21, 30, 31, 32, 33, 34, 35). **22 open:**
 
 - 🔴 **Visitors notice these: fix first**
-  1 header crash · 2 + 29 one 3D model blanks the page · 3 endless loading screen ·
-  18 admin's new items never show · 19 failed orders look successful · 34 bag stays open at checkout ·
-  21 footer Contact 404 · 32 unrounded order totals · 33 secret link shows late
+  2 + 29 one 3D model blanks the page · 3 endless loading screen ·
+  18 admin's new items never show · 19 failed orders look successful
 - 🧹 **Housekeeping: mostly small**
-  5 security updates · 6 lint errors · 9 missing model preload · 10 function order ·
+  5 security updates · 6 lint errors · 10 function order ·
   14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
   27 3D memory leak · 28 debug leftovers
 - 🤔 **Need a decision first**
@@ -42,7 +41,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 
 ## 🔴 Critical: can break the demo now
 
-### 1. Header crashes after leaving `/admin` ⬜
+### 1. Header crashes after leaving `/admin` ✅ (2026-12-05, PR #11)
 - **Where:** `components/global/StickyHeader/StickyHeader.tsx:49`
 - **What:** `if (pathname.startsWith("/admin")) return null;` runs *before* four `useEffect` calls.
 - **Why it breaks:** React needs hooks to run in the same order on every render.
@@ -122,7 +121,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - **Careful:** the README notes that Draco compression once corrupted the models.
   Always compress a *copy*, check it in the browser, then replace the original.
 
-### 9. Preload of a model that doesn't exist ⬜
+### 9. Preload of a model that doesn't exist ✅ (2026-12-05, PR #15)
 - `components/homepage/Hero/Hero.tsx:314` preloads `/3d-models/burger1.glb`. The file doesn't exist.
 - **Fix:** preload `burger.glb` (the one Hero actually uses).
 
@@ -193,7 +192,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   database refused (e.g. RLS, paused project). Reads fail silently into empty UI.
 - **Fix:** check `error` and show `toast.error(...)`. One small helper avoids repeating it.
 
-### 21. Footer "Contact" goes to a 404 ⬜
+### 21. Footer "Contact" goes to a 404 ✅ (2026-12-05, PR #14)
 - **Where:** `components/global/Footer/Footer.tsx` (`NAV_LINKS`)
 - **What:** links to `/contact`; the real target is `/#contact` (as in the nav).
 
@@ -270,7 +269,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   depend on device or screen size. **Next:** a screenshot from the device where it looks wrong.
 - **Related:** item 23. When fixing the typo there, keep the current tilt for extras.
 
-### 32. Order amounts saved without rounding to cents ⬜
+### 32. Order amounts saved without rounding to cents ✅ (2026-12-05, PR #16)
 - **Found by:** the checkout click-through test (2026-12-05).
 - **Where:** `components/checkout/CheckoutPage.tsx` (Place Order → `orders` insert)
 - **What:** the screen rounds with `toFixed(2)`, but the saved numbers are raw. $8.99 with 10% off
@@ -280,7 +279,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   and use the same values for the screen and the insert. Then make the check in
   `e2e/flows.spec.ts` strict (`toBe(8.09)`).
 
-### 33. Nav secret link appears only after changing page ⬜
+### 33. Nav secret link appears only after changing page ✅ (2026-12-05, PR #13)
 - **Found by:** the secret menu click-through test (2026-12-05).
 - **Where:** `components/global/Header/Nav/Nav.tsx` (and probably `StickyHeader`, `MobileMenu`)
 - **What:** after the right code, `SecretLock` sends a `secretMenuUnlocked` event, but the nav only
@@ -289,7 +288,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **Fix:** also listen for `secretMenuUnlocked` and show the link. Then move the nav check in
   `e2e/flows.spec.ts` up to right after unlocking.
 
-### 34. Cart drawer stays open after "Proceed to Checkout" ⬜ 🔴
+### 34. Cart drawer stays open after "Proceed to Checkout" ✅ (2026-12-05, PR #12)
 - **Found by:** checking the PR #7 preview (2026-12-05). Already on the live site.
 - **Where:** `lib/useCartStore.ts` (`isOpen`), `components/global/CartDrawer/CartDrawer.tsx`
 - **What:** "Proceed to Checkout" is a link that changes the page, but nothing closes the drawer.
@@ -298,12 +297,14 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **Fix:** close the drawer when the page changes (or on the checkout link click).
   Test first: open the bag → Proceed to Checkout → the drawer is gone and the page scrolls.
 
-### 35. Footer links don't respond on the menu page (to check) ⬜
+### 35. Footer links don't respond on the menu page ✅ closed: not reproduced by hand (2026-12-05)
 - **Found by:** a test probe while fixing #21 (2026-12-05).
 - **What:** on `/menu`, clicking a footer link (Contact, Challenge) didn't change page in the
   test browser; from `/build` and `/challenge` they work. Possibly the menu's category tracking
   (`?category=…` in the address) overrides the click. **Not confirmed by hand yet.**
-- **Next:** try it on the live site: menu → scroll to the footer → click Challenge.
+- **Result:** tried by hand on the menu page (2026-12-05): all footer links work. Only the
+  test browser, which clicks right after scrolling, hit it. Possible cause if it ever shows up:
+  `MenuPage.tsx` calls `router.replace(?category=…)` while scrolling, which can win over a click.
 
 ---
 
