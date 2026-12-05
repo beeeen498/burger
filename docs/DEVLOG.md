@@ -13,6 +13,22 @@ Format:
 
 ---
 
+## 2026-12-05 — Six bug fixes merged
+
+- Built: fixed and merged #1 header crash (PR #11), #34 bag closes at checkout (#12),
+  #33 secret menu link shows right away (#13), #21 footer Contact link (#14),
+  #9 preload the real burger model (#15), #32 round prices to cents (#16).
+  Each has a regression test in `e2e/regressions/`. DEBUG entries + new item #35 (#17).
+- Learned: decimals in binary can't be exact (0.1 never ends), so money math gives
+  $8.091000000000001. Round to cents, or later store money as whole cents.
+  A fix branch is updated with a merge from main, then CI runs before each merge.
+- Problems: lint still has old `set-state-in-effect` errors in `Nav.tsx` and
+  `MobileMenu.tsx` (not caused by #33, left for a separate fix).
+- Next: check #35 (menu page footer links) on the live site; decide #2, #29, #3, #19, #18;
+  fix the old lint errors; add Vitest for unit tests.
+
+---
+
 ## 2026-12-05 — CI on every pull request
 
 - Built: `.github/workflows/ci.yml` (macOS runner): install with frozen lockfile, type check,
