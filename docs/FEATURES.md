@@ -281,7 +281,7 @@ Use this file to:
   - [ ] Clear Cart → confirm → empty
   - [ ] Refresh → cart still there
 - **Auto:** 🟨 click-through `e2e/flows.spec.ts` (add, +, refresh, clear; desktop). Not yet: − to 0, Remove, delivery bar. Unit tests for `addItem` / `updateQuantity` still ⬜
-- **Known issues:** #22
+- **Known issues:** #22, #34 (stays open after Proceed to Checkout)
 
 ---
 
