@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { label: "Menu", href: "/menu" },
   { label: "Build a Burger", href: "/build" },
   { label: "Challenge", href: "/challenge" },
-  { label: "Contact", href: "/contact" },
+  { label: "Contact", href: "/#contact" }, // same target as the nav (there is no /contact page)
 ];
 
 interface SocialLink {
