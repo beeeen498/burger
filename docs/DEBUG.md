@@ -15,6 +15,29 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-06 — Every guest order was refused by the database (#36)
+
+- Symptom: on the #19 preview, Place Order always showed the new error message, even online.
+- Error: `401` and `new row violates row-level security policy for table "orders"` (code 42501)
+- Cause: guests may INSERT orders but not SELECT them. Checkout asked for the new row back
+  (`.select("id")`, added 2026-07-25); reading it back is refused, so the whole save fails.
+  #19 had hidden this by showing "Order confirmed" anyway.
+- Fix: the browser makes the id (`crypto.randomUUID()`), inserts it, and reads nothing back. PR #20.
+- Lesson: in Supabase, `insert().select()` needs a SELECT rule too. Test as a guest, not only
+  logged in. Errors that are only logged can hide bigger bugs for months.
+
+## 2026-12-05 — Failed orders looked successful, double-clicks saved twice (#19)
+
+- Symptom: if the database refused an order, the customer still saw "Order confirmed".
+  Clicking Place Order twice quickly could save the same order twice.
+- Error: test `#19 a failed order stays on checkout and says so`: no message, page left checkout.
+- Cause: the insert error was only written to the console (`console.error`), then the code went on
+  to the confirmation page anyway. The button had no "saving" lock.
+- Fix: on error, stay on checkout and show "We couldn't place your order. Nothing was charged.
+  Please try again."; the button is disabled and says "Placing order…" while saving.
+  Branch `fix/19-checkout-failed-order`.
+- Lesson: `console.error` is not error handling: the user must see it. Lock any button that saves.
+
 ## 2026-12-05 — Checkout saved amounts with float noise (#32)
 
 - Symptom: an order shown as "$8.09" was saved as `8.091000000000001`.

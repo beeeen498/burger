@@ -533,6 +533,14 @@
               transform: translate(-3px, -3px);
               box-shadow: 9px 9px 0 var(--black);
             }
+
+            // ── While the order is saving ──
+            &:disabled {
+              opacity: 0.6;
+              cursor: wait;
+              transform: none;
+              box-shadow: var(--box-shadow);
+            }
           }
         }
       }

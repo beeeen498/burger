@@ -130,6 +130,10 @@ const CheckoutPage = () => {
   const [expiry, setExpiry] = useState("");
   const [cvv, setCvv] = useState("");
 
+  // ── Placing the order: locks the button, and shows a message if saving fails ──
+  const [placing, setPlacing] = useState(false);
+  const [orderError, setOrderError] = useState("");
+
   // ── Detect card brand from first digits ──
   const getCardBrand = (number: string) => {
     const n = number.replace(/\s/g, "");
@@ -593,44 +597,59 @@ const CheckoutPage = () => {
                     <button
                       className={styles.placeOrderBtn}
                       onClick={async () => {
-                        if (validateCard()) {
+                        if (!placing && validateCard()) {
+                          setPlacing(true);
+                          setOrderError("");
+
                           // ── Generate a random order number ──
                           const orderNumber = `SMSHD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
                           // ── Save order to Supabase for admin dashboard ──
-                          const {
-                            data: { user },
-                          } = await supabase.auth.getUser();
+                          // If saving fails, stay on checkout and say so: never show a confirmation
+                          // for an order the kitchen will never see.
+                          // The id is made here and nothing is read back: guests may add orders
+                          // but not read them (database rules), so reading back would fail.
+                          const orderId = crypto.randomUUID();
+                          try {
+                            const {
+                              data: { user },
+                            } = await supabase.auth.getUser();
 
-                          const { data: orderRow, error } = await supabase
-                            .from("orders")
-                            .insert({
-                              order_number: orderNumber,
-                              items: JSON.stringify(items),
-                              subtotal,
-                              delivery_fee: deliveryFee,
-                              tip: tipAmount,
-                              discount: discountAmount,
-                              total,
-                              method: orderType,
-                              customer_name: name || "Pickup Guest",
-                              customer_email: email,
-                              phone: phone || null,
-                              address:
-                                orderType === "delivery"
-                                  ? `${street}, ${city}`
-                                  : null,
-                              user_id: user?.id ?? null,
-                            })
-                            .select("id")
-                            .single();
+                            const { error } = await supabase
+                              .from("orders")
+                              .insert({
+                                id: orderId,
+                                order_number: orderNumber,
+                                items: JSON.stringify(items),
+                                subtotal,
+                                delivery_fee: deliveryFee,
+                                tip: tipAmount,
+                                discount: discountAmount,
+                                total,
+                                method: orderType,
+                                customer_name: name || "Pickup Guest",
+                                customer_email: email,
+                                phone: phone || null,
+                                address:
+                                  orderType === "delivery"
+                                    ? `${street}, ${city}`
+                                    : null,
+                                user_id: user?.id ?? null,
+                              });
 
-                          if (error)
-                            console.error("Order insert error:", error);
+                            if (error) throw error;
+                          } catch (err) {
+                            console.error("Order insert error:", err);
+                            setOrderError(
+                              "We couldn't place your order. Nothing was charged. Please try again.",
+                            );
+                            setPlacing(false);
+                            return;
+                          }
 
                           // ── Save order data for the confirmation page ──
                           setOrderData({
-                            supabaseOrderId: orderRow?.id ?? null,
+                            supabaseOrderId: orderId,
                             orderNumber,
                             items,
                             subtotal,
@@ -653,9 +672,17 @@ const CheckoutPage = () => {
                           router.push("/order-confirmation");
                         }
                       }}
+                      disabled={placing}
                     >
-                      Place Order — ${total.toFixed(2)}
+                      {placing
+                        ? "Placing order…"
+                        : `Place Order — $${total.toFixed(2)}`}
                     </button>
+                    {orderError && (
+                      <p role="alert" className={styles.error}>
+                        {orderError}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
