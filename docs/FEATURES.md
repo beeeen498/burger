@@ -188,7 +188,6 @@ Use this file to:
 ### 3.4 Small card
 - **What:** extras/sauces/desserts: 3D GLB, name, price, quantity, Add to Cart.
 - **Files:** `components/menu/SmallCard/`
-- **Known issues:** House Sauce shows an empty box (#30); fries tilt on the extras card (#31)
 - **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts`
 - **Known issues:** tilt condition always true (#23)
 

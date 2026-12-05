@@ -13,6 +13,22 @@ Format:
 
 ---
 
+## 2026-12-05 — Sauces: Garlic Mayo and Hot Honey, all $0.50
+
+- Built:
+  - Database (run by hand in the Supabase SQL Editor, one transaction): House Sauce row
+    renamed to Garlic Mayo (`garlic_mayo.glb`), new Hot Honey row (`hot_honey.glb`, spicy),
+    every sauce in the menu's Sauces section now $0.50. Checked on the live site.
+  - Test recording (`pnpm e2e:record`) and menu screenshots updated; the difference
+    picture showed only the Sauces section changed. Review #30 ✅, #31 ✅ (couldn't reproduce).
+- Learned: the Supabase SQL Editor runs only the highlighted text if something is selected,
+  which gave a confusing "syntax error … LINE 1" on the first try.
+  The builder's "Extra sauce" (+$0.50, in code) is separate from the menu's sauce items (database).
+- Problems: none in the code.
+- Next: click-through tests, CI.
+
+---
+
 ## 2026-12-05 — PR #4 merged, menu findings
 
 - Built: PR #4 merged (screenshot tests). Health check items #30 (House Sauce has no model)
