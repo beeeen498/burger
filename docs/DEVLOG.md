@@ -13,6 +13,27 @@ Format:
 
 ---
 
+## 2026-12-05 — Click-through tests: cart, checkout, secret menu
+
+- Built: `e2e/flows.spec.ts` (desktop), 4 tests:
+  - cart: add, +, refresh, Clear Cart
+  - checkout: pickup + promo + card → confirmation; the `orders` save and the promo check are
+    answered inside the test (`page.route`), and the test checks exactly one order with the right content
+  - secret menu: no access → `/menu`; Ctrl+Shift+K, wrong code, right code, secret page, nav link
+  - Stable: 3 runs in a row, 12/12. Screenshot tests still 12/12. FEATURES.md Auto lines updated.
+- Learned:
+  - There are two bag buttons (header + sticky header above the screen); Playwright counts
+    both as visible, so the test picks the one inside `main`.
+  - The page clock can only be paused once per test (time can't go back), so it's paused in `beforeEach`.
+  - Using the dev shortcut in a test protects it: if a later fix breaks it, the test fails.
+- Problems (real site issues found by the tests):
+  - #32: order amounts are saved unrounded (8.091000000000001 for "$8.09").
+  - #33: the nav secret link only appears after changing page.
+  The tests accept today's behaviour and have notes on how to tighten them after the fixes.
+- Next: CI (GitHub runs the tests on every PR), then the fixes, starting with #1.
+
+---
+
 ## 2026-12-05 — Sauces: Garlic Mayo and Hot Honey, all $0.50
 
 - Built:

@@ -118,7 +118,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 ### 12. CI ⬜
 GitHub Actions on every pull request: lint, type check, build (and tests once they exist).
 
-### 13. One Playwright smoke test 🟨 (2026-12-05, PR #4: screenshot tests for 6 pages × 2 sizes; click-through flows still to do)
+### 13. One Playwright smoke test ✅ (2026-12-05: PR #4 screenshot tests for 6 pages × 2 sizes; click-through tests for cart, checkout and secret menu)
 A real browser goes through: home → menu → build a burger → checkout → confirmation.
 Mock Supabase with `page.route`. This catches crashes like item 1 before a demo.
 
@@ -245,12 +245,31 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   depend on device or screen size. **Next:** a screenshot from the device where it looks wrong.
 - **Related:** item 23. When fixing the typo there, keep the current tilt for extras.
 
+### 32. Order amounts saved without rounding to cents ⬜
+- **Found by:** the checkout click-through test (2026-12-05).
+- **Where:** `components/checkout/CheckoutPage.tsx` (Place Order → `orders` insert)
+- **What:** the screen rounds with `toFixed(2)`, but the saved numbers are raw. $8.99 with 10% off
+  is saved as `total: 8.091000000000001` while the button says "$8.09". Subtotal, discount and tip
+  can be off the same way, so Admin → Orders shows odd amounts.
+- **Fix:** round each amount to cents once (e.g. a small `toCents` helper in `lib/`, unit-tested)
+  and use the same values for the screen and the insert. Then make the check in
+  `e2e/flows.spec.ts` strict (`toBe(8.09)`).
+
+### 33. Nav secret link appears only after changing page ⬜
+- **Found by:** the secret menu click-through test (2026-12-05).
+- **Where:** `components/global/Header/Nav/Nav.tsx` (and probably `StickyHeader`, `MobileMenu`)
+- **What:** after the right code, `SecretLock` sends a `secretMenuUnlocked` event, but the nav only
+  checks on page change (and listens for `secretMenuExpired`). So "🔒 Secret Menu" shows up
+  only after moving to another page or refreshing.
+- **Fix:** also listen for `secretMenuUnlocked` and show the link. Then move the nav check in
+  `e2e/flows.spec.ts` up to right after unlocking.
+
 ---
 
 ## Suggested order
 
 Safety net first (12, 13), so every fix can be checked for changes in look or behaviour:
 
-13 + 12 → 1 → 2 → 3 → 19 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 30 → 4 → 23 → 25 → 26 → 28
+13 + 12 → 1 → 2 → 3 → 19 → 32 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 30 → 33 → 4 → 23 → 25 → 26 → 28
 
 Items marked ⚠️ change behaviour or looks on purpose: decide before fixing.

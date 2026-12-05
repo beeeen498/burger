@@ -98,6 +98,7 @@ Use this file to:
 ### 1.9 Dev shortcut
 - **What:** **Ctrl+Shift+K** marks the hero burger and whisper as done, so the 🔒 shows on `/menu` straight away. For testing only, but it ships to production.
 - **Files:** `components/global/DevShortcut/`
+- **Auto:** ✅ used by the secret menu test in `e2e/flows.spec.ts`: if it breaks, that test fails
 - **Known issues:** #28
 
 ### 1.10 Background shapes
@@ -279,7 +280,7 @@ Use this file to:
   - [ ] − to 0 removes the line
   - [ ] Clear Cart → confirm → empty
   - [ ] Refresh → cart still there
-- **Auto:** ⬜ (also good for unit tests: `addItem`, `updateQuantity`)
+- **Auto:** 🟨 click-through `e2e/flows.spec.ts` (add, +, refresh, clear; desktop). Not yet: − to 0, Remove, delivery bar. Unit tests for `addItem` / `updateQuantity` still ⬜
 - **Known issues:** #22
 
 ---
@@ -304,7 +305,7 @@ Use this file to:
   - [ ] Promo valid/invalid
   - [ ] Card "4…" → "Visa" label
   - [ ] Place order → confirmation page; order appears in Admin → Orders
-- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (empty checkout only; main flow ⬜ (mock the Supabase insert, never write real orders))
+- **Auto:** 🟨 screenshot (empty checkout) + click-through `e2e/flows.spec.ts` (pickup, promo, card, Place Order with the save faked; desktop). Not yet: delivery, tips, wrong promo, form errors
 - **Known issues:** failed save still goes to confirmation; double-click can create 2 orders (#19)
 
 ---
@@ -317,7 +318,7 @@ Use this file to:
   - [ ] Opening the URL directly → redirected to `/menu`
   - [ ] After ordering: cart is empty
   - [ ] Admin moves the order to "Preparing" → stepper updates without reload
-- **Auto:** ⬜
+- **Auto:** 🟨 click-through `e2e/flows.spec.ts` (shown after an order, cart emptied). Not yet: redirect without an order, live status
 
 ---
 
@@ -342,7 +343,7 @@ A hidden story across several pages. All progress is stored in localStorage.
   - [ ] Visiting `/secret-menu` without access → redirected to `/menu`
   - [ ] Expiry: set `secretMenu_unlockedAt` to 4 h ago → expiry sequence plays
   - [ ] Secret burger → cart → checkout works
-- **Auto:** ⬜ (set localStorage directly instead of waiting 30 s)
+- **Auto:** 🟨 click-through `e2e/flows.spec.ts` (no access → `/menu`; Ctrl+Shift+K, wrong code, right code, secret page, nav link). Not yet: steps 1–2 for real, expiry
 - **Known issues:** README says 24 h, code says 4 h; admin text says "auto-expires at midnight", but the app never reads `password_updated_at` (#25)
 
 ---
