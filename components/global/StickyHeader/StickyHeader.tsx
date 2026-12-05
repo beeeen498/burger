@@ -45,9 +45,6 @@ const StickyHeader = () => {
     checkAuth();
   }, []);
 
-  // -- Hide on admin pages (admin has its own layout) --
-  if (pathname.startsWith("/admin")) return null;
-
   // ── Scroll visibility logic ──
   useEffect(() => {
     setVisible(false);
@@ -106,6 +103,10 @@ const StickyHeader = () => {
       document.body.style.overflow = "";
     };
   }, [menuOpen]);
+
+  // -- Hide on admin pages (admin has its own layout) --
+  // Must stay below all hooks: React needs the same hooks in the same order on every render
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <header
