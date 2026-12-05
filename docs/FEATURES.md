@@ -62,7 +62,7 @@ Use this file to:
 - **Check:**
   - [ ] Nav links: Home, Menu, Build a Burger, Challenge, Contact (`/#contact` scrolls to the form)
   - [ ] "🔒 Secret Menu" link appears only while the secret menu is unlocked
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (page header on every screenshot)
 
 ### 1.4 Mobile menu
 - **What:** full-screen menu opened by the hamburger. Locks page scroll. Same links plus Secret Menu when unlocked. Closes on link click or ✕.
@@ -92,7 +92,7 @@ Use this file to:
 - **Check:**
   - [ ] Back to top scrolls up smoothly
   - [ ] Every footer link opens a real page
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (footer on every screenshot)
 - **Known issues:** "Contact" links to `/contact`, which doesn't exist (#21)
 
 ### 1.9 Dev shortcut
@@ -103,7 +103,7 @@ Use this file to:
 ### 1.10 Background shapes
 - **What:** 60 floating 2D shapes (circles, stars, squiggles…) drawn on a canvas. Used on homepage, checkout, order confirmation.
 - **Files:** `components/global/BackgroundCanvas/`
-- **Auto:** ⬜ (random every load: hide it in screenshot tests)
+- **Auto:** ⬜ (random every load: hidden in screenshots by `e2e/screenshot.css`)
 
 ---
 
@@ -117,7 +117,7 @@ Use this file to:
   - [ ] Burger appears, floats, spins
   - [ ] Marquee scrolls
   - [ ] Arrow disappears after scrolling
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (3D covered (masked))
 - **Known issues:** preloads a missing `burger1.glb` (#9)
 
 ### 2.2 Hero burger clicks (secret menu, step 2)
@@ -130,7 +130,7 @@ Use this file to:
 - **Check:**
   - [ ] Cards animate in when scrolled to
   - [ ] Each card opens a real item page (not "Item Not Found")
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (3D covered; cards after fade-in)
 
 ### 2.4 Challenge teaser
 - **What:** 3D 20-patty tower with fries and a milkshake. When the section is 40% visible, the camera slides down the tower, pauses, then shoots back up, on a loop. Camera distance adapts at 600/750/900/1250 px. "See the challenge" → `/challenge`.
@@ -138,7 +138,7 @@ Use this file to:
 - **Check:**
   - [ ] Scroll to it → camera animation plays; scroll away → stops
   - [ ] Phone width: whole tower still framed
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (3D covered)
 
 ### 2.5 Contact form
 - **What:** name, email, message, checked with zod (friendly error messages). Saves to Supabase `contact_submissions`. On success the form slides out and a success card slides in.
@@ -150,7 +150,7 @@ Use this file to:
   - [ ] Bad email → email error
   - [ ] Valid submit → success card
   - [ ] From the challenge button → message pre-filled, checkbox required
-- **Auto:** ⬜ (mock the Supabase insert)
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (empty form only; sending ⬜ (mock the Supabase insert))
 - **Known issues:** a failed save just returns to the form with no message (#20)
 
 ---
@@ -165,7 +165,7 @@ Use this file to:
 - **Check:**
   - [ ] All categories with items appear
   - [ ] Supabase down → "Error: …" message (not a blank page)
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts`
 - **Known issues:** #3, #10
 
 ### 3.2 Category filters + scrollspy
@@ -183,12 +183,12 @@ Use this file to:
   - [ ] 3D loads as you scroll; no "too many WebGL contexts" crash after scrolling the whole menu
   - [ ] Quantity 3 → Add to Cart → cart shows 3
   - [ ] Sold-out item: badge shown, card doesn't open
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts`
 
 ### 3.4 Small card
 - **What:** extras/sauces/desserts: 3D GLB, name, price, quantity, Add to Cart.
 - **Files:** `components/menu/SmallCard/`
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts`
 - **Known issues:** tilt condition always true (#23)
 
 ### 3.5 Burger of the Day
@@ -198,7 +198,7 @@ Use this file to:
 - **Check:**
   - [ ] Admin picks an item → menu shows it (live)
   - [ ] Add twice → second time shows the "already in your bag" toast
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (countdown covered)
 - **Known issues:** #25 (custom build price is $0, end-time setting not used)
 
 ### 3.6 Kitchen status banner
@@ -207,7 +207,7 @@ Use this file to:
 - **Data:** `restaurant_settings.opening_time`, `closing_time`, `is_manually_closed`
 - **Check:**
   - [ ] Admin → Settings → Close Kitchen → menu banner turns "closed" without reload
-- **Auto:** ⬜ (mock the time with `page.clock`)
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (open state only (clock fixed to Wed 13:00 UTC))
 
 ### 3.7 Calorie filter
 - **What:** floating scale button opens a dual slider (steps of 10 cal) between the lowest and highest calories on the menu. Hides cards outside the range (items without calories always stay). Reset button. Click outside to close.
@@ -240,7 +240,7 @@ Use this file to:
   - [ ] Can't remove below the default (card shakes)
   - [ ] Meal: switch side/shake → 3D side model changes
   - [ ] Add to Cart → cart line shows the chosen sides
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (`/menu/202`; 3D covered)
 - **Known issues:** cart merges customized and plain versions of the same item (#22)
 
 ---
@@ -264,7 +264,7 @@ Use this file to:
   - [ ] Share link in a new tab → same burger
   - [ ] Surprise → random burger, valid tab selected
   - [ ] Name it → cart shows the name
-- **Auto:** ⬜ (unit tests for `calculatePrice` / `calculateNutrition` are easy wins)
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (default burger only; unit tests for `calculatePrice` / `calculateNutrition` still ⬜)
 - **Known issues:** share links aren't validated, so limits can be skipped (#24)
 
 ---
@@ -304,7 +304,7 @@ Use this file to:
   - [ ] Promo valid/invalid
   - [ ] Card "4…" → "Visa" label
   - [ ] Place order → confirmation page; order appears in Admin → Orders
-- **Auto:** ⬜ (main flow; mock the Supabase insert, never write real orders)
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (empty checkout only; main flow ⬜ (mock the Supabase insert, never write real orders))
 - **Known issues:** failed save still goes to confirmation; double-click can create 2 orders (#19)
 
 ---
@@ -356,7 +356,7 @@ A hidden story across several pages. All progress is stored in localStorage.
   - [ ] Record card shows; admin changes the holder → updates live
   - [ ] Stats count up once when visible
   - [ ] CTA → homepage contact form, pre-filled, checkbox required
-- **Auto:** ⬜
+- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts` (3D covered; after count-ups)
 - **Known issues:** admin's patty count, total attempts and hall of fame are saved but never shown on the site (#26); clouds rebuild GPU objects every render (#27)
 
 ---

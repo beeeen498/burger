@@ -13,6 +13,38 @@ Format:
 
 ---
 
+## 2026-12-05 — Playwright safety net: screenshot tests
+
+- Built (branch `test/playwright-baseline`):
+  - Playwright on the production build, desktop (1280×800) and phone (iPhone 13 size):
+    `playwright.config.ts`, scripts `test:e2e` and `e2e:record`.
+  - Fake backend: Supabase reads replayed from `e2e/fixtures/supabase.har`
+    (recorded by `e2e/tools/record-supabase.ts`, keys removed, codes swapped);
+    Realtime switched off. Tests never touch the real database.
+  - 12 screenshot tests (`e2e/visual.spec.ts`): home, menu, `/menu/202`, build, challenge,
+    empty checkout. Shared setup in `e2e/helpers.ts`, `e2e/screenshot.css`.
+  - Stable: 3 full runs in a row, 36/36 passed. Review item #13 🟨, FEATURES.md Auto lines updated.
+- Learned:
+  - The test browser draws 3D on the CPU. Letting time run freely made pages fall minutes behind.
+    Fix: pause the page clock and jump it forward (`clock.fastForward`) in ≤0.4 s steps
+    (GSAP treats bigger gaps as a freeze).
+  - Full-page screenshots stretch the window, which breaks 100vh layouts (`/build`): use a
+    normal screenshot there.
+  - "Loaded" needs three checks: loading screen gone, no `.glb` still downloading, and a known
+    text visible. Error answers (the missing `burger1.glb`, item #9) count as done.
+  - Random things must be hidden or covered: 3D canvases (masked), background shapes and the
+    logo glitch (CSS only during screenshots). Always look at the pictures, not only the ticks.
+- Problems:
+  - A whole page stayed blank while one model loaded: R3F's `<Canvas>` suspends everything
+    above it. Real site issue, added as review item #29.
+  - Flaky runs: Lineup cards caught mid-fade (homepage now waits 4 s), and the logo glitch
+    flashing at random (hidden in screenshots).
+  - Running 3 full checks took 9 minutes with no output: each run rebuilt the site.
+    Build once and run against it, and show progress.
+- Next: commit, PR, then click-through tests (cart, checkout with mocked insert, secret menu).
+
+---
+
 ## 2026-12-04 — Unsaved work cleaned up, pnpm only
 
 - Built:

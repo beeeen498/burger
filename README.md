@@ -159,6 +159,39 @@ Row Level Security is enabled on all tables with policies for admin access and c
 
 ---
 
+## Testing
+
+End-to-end tests use [Playwright](https://playwright.dev) on the **production build**
+(`pnpm build` + `pnpm start` on port 3100, started automatically).
+
+```bash
+# First time only: download the test browser
+pnpm exec playwright install chromium
+
+# Run all tests (desktop + phone)
+pnpm test:e2e
+
+# Open the report of the last run (pictures of any differences)
+pnpm exec playwright show-report
+```
+
+**Screenshot tests** (`e2e/visual.spec.ts`) compare 6 pages, at desktop and phone size,
+with approved pictures in `e2e/__screenshots__/`. A difference fails the test.
+
+- Changed the look **on purpose**? Update the pictures, then look at them before committing:
+  `pnpm test:e2e --update-snapshots`
+- 3D canvases are covered with pink boxes (they move); background shapes and the logo
+  glitch are hidden (`e2e/screenshot.css`). Check those by eye.
+
+**No real backend in tests.** Supabase answers are replayed from `e2e/fixtures/supabase.har`
+(codes replaced with `TESTCODE` / `TESTPROMO`); anything not recorded fails instead of going online.
+After changing menu data or queries, record again (reads only, needs `.env.local`):
+`pnpm e2e:record`
+
+Tip: if a site is already running on port 3100, the tests reuse it. Rebuild it after code changes.
+
+---
+
 ## Project Docs
 
 - [Feature map](docs/FEATURES.md): every feature, where it lives, and how to check it
