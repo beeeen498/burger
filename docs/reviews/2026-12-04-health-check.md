@@ -298,6 +298,13 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **Fix:** close the drawer when the page changes (or on the checkout link click).
   Test first: open the bag → Proceed to Checkout → the drawer is gone and the page scrolls.
 
+### 35. Footer links don't respond on the menu page (to check) ⬜
+- **Found by:** a test probe while fixing #21 (2026-12-05).
+- **What:** on `/menu`, clicking a footer link (Contact, Challenge) didn't change page in the
+  test browser; from `/build` and `/challenge` they work. Possibly the menu's category tracking
+  (`?category=…` in the address) overrides the click. **Not confirmed by hand yet.**
+- **Next:** try it on the live site: menu → scroll to the footer → click Challenge.
+
 ---
 
 ## Suggested order

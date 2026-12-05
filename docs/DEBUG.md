@@ -15,3 +15,52 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-05 — Checkout saved amounts with float noise (#32)
+
+- Symptom: an order shown as "$8.09" was saved as `8.091000000000001`.
+- Error: click-through test: `"total": 8.091000000000001` (expected `8.09`)
+- Cause: amounts were computed with plain decimals and only rounded for display (`toFixed`).
+- Fix: `lib/money.ts` `toCents`; subtotal, tip, discount and total are rounded once and the same
+  values are shown and saved. Branch `fix/32-round-order-amounts`.
+- Lesson: round money to cents where it is computed, not only where it is displayed.
+
+## 2026-12-05 — Homepage asked for a missing 3D model (#9)
+
+- Symptom: a 404 for `/3d-models/burger1.glb` on every homepage visit.
+- Error: test `#9 homepage only asks for 3D models that exist`: `["/3d-models/burger1.glb"]`
+- Cause: `useGLTF.preload` pointed to an old file name; the hero uses `burger.glb`.
+- Fix: preload `burger.glb`. Branch `fix/9-hero-preload`.
+- Lesson: keep the preload next to the `useGLTF` call that uses the same path.
+
+## 2026-12-05 — Footer "Contact" went to a 404 (#21)
+
+- Symptom: clicking Contact in the footer showed "page not found".
+- Error: test could not reach the homepage contact form.
+- Cause: the footer linked to `/contact`; the contact form lives at `/#contact` (the nav was right).
+- Fix: `/#contact` in `Footer.tsx`. Branch `fix/21-footer-contact-link`.
+- Lesson: one list of site links shared by nav and footer would prevent this drift.
+
+## 2026-12-05 — Secret menu link appeared late in the nav (#33)
+
+- Symptom: after the right code, "🔒 Secret Menu" only showed up after changing page.
+- Error: test: nav link `element(s) not found` right after unlocking.
+- Cause: `SecretLock` sends a `secretMenuUnlocked` event, but Nav and MobileMenu never listened for it.
+- Fix: both listen for it. Branch `fix/33-nav-secret-link`.
+- Lesson: when a component sends a custom event, search for who should receive it.
+
+## 2026-12-05 — Cart drawer stayed open on checkout (#34)
+
+- Symptom: after "Proceed to Checkout", the bag stayed open under the floating nav.
+- Error: test: drawer count `Expected: 0, Received: 1` on `/checkout`.
+- Cause: the checkout link changed page, but nothing closed the drawer (its open state lives in the store).
+- Fix: the link also calls `toggleCart`. Branch `fix/34-close-cart-on-navigation`.
+- Lesson: UI that lives in a global store (drawers, menus) must be closed on purpose when leaving.
+
+## 2026-12-05 — Leaving /admin crashed the whole site (#1)
+
+- Symptom: going from the admin area to another page inside the app showed "This page couldn't load".
+- Error: React "Rendered more hooks than during the previous render" (lint: `react-hooks/rules-of-hooks` ×4)
+- Cause: `StickyHeader` returned early on `/admin` before four `useEffect` calls, so the number of
+  hooks changed between renders. The header stays mounted across pages, so React noticed.
+- Fix: the `/admin` check moved below all hooks. Branch `fix/1-header-hooks-order`.
+- Lesson: never `return` before a hook. Lint "rules of hooks" errors are real crashes.
