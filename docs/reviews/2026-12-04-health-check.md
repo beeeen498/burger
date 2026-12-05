@@ -10,12 +10,11 @@ Items 29–38 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**14 of 38 done** (1, 7, 9, 11, 12, 13, 21, 30, 31, 32, 33, 34, 35, 36). **24 open:**
+**16 of 38 done** (1, 7, 9, 11, 12, 13, 19, 21, 30, 31, 32, 33, 34, 35, 36, 37). **22 open:**
 
 - 🔴 **Visitors notice these: fix first**
   2 + 29 one 3D model blanks the page · 3 endless loading screen ·
-  18 admin's new items never show · 19 failed orders look successful ·
-  37 any user can change orders (security) · 38 guest order tracker
+  18 admin's new items never show · 38 guest order tracker
 - 🧹 **Housekeeping: mostly small**
   5 security updates · 6 lint errors · 10 function order ·
   14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
@@ -180,7 +179,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   fields only appear for `burgers`/`specials`. Editing an existing `single` item shows the wrong category in the dropdown.
 - **Fix:** one shared list of categories used by both. ⚠️
 
-### 19. Checkout: failed orders look successful, and double-clicks duplicate ⬜ 🔴
+### 19. Checkout: failed orders look successful, and double-clicks duplicate ✅ (2026-12-06, PR #20)
 - **Where:** `components/checkout/CheckoutPage.tsx` (Place Order `onClick`)
 - **What:** if the insert into `orders` fails, it only `console.error`s and still goes to the
   confirmation page (with no stepper). The button has no "placing…" lock.
@@ -316,12 +315,14 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   since 2026-07-25), so every guest order failed, hidden by #19.
 - **Fix:** the browser makes the id (`crypto.randomUUID()`) and nothing is read back.
 
-### 37. Any logged-in user can update or delete any order ⬜ 🔴
+### 37. Any logged-in user can update or delete any order ✅ (2026-12-06, PR #21)
 - **Where:** Supabase RLS on `orders`: "Authenticated users can update orders" and
   "Authenticated users can delete orders" (role `public`).
 - **What:** probably lets *any* signed-in customer change or delete *anyone's* orders, not only admins.
 - **Fix:** limit UPDATE and DELETE to admins (same check as "Admin can read all orders").
   Database change: needs a decision and a careful test. Ties in with #15 (schema in the repo).
+- **Done:** also menu_items, restaurant_settings, challenge, and `/admin` itself (proxy.ts).
+  `is_admin()` + rules in `supabase/policies/2026-12-06-admin-only-writes.sql` (with undo).
 
 ### 38. Guests' live order tracker can't read their order ⬜
 - **Where:** `components/order/OrderStepper/OrderStepper.tsx` reads `orders` by id.

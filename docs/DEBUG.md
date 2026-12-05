@@ -15,6 +15,16 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-06 — Any logged-in customer could act as admin (#37)
+
+- Symptom: found while reading the database rules for #36: customers could change orders,
+  menu, settings and challenge, and could open `/admin`.
+- Error: none shown. Rules said `auth.role() = 'authenticated'`; `proxy.ts` only checked "logged in".
+- Cause: "logged in" was used to mean "admin", but anyone can sign up on `/account`.
+- Fix: `is_admin()` in the database (one place for the admin email), admin-only write rules,
+  and `proxy.ts` asks `is_admin()`. SQL + undo in `supabase/policies/`. PR #21.
+- Lesson: logged in ≠ allowed. Protect data in the database, not only in the pages.
+
 ## 2026-12-06 — Every guest order was refused by the database (#36)
 
 - Symptom: on the #19 preview, Place Order always showed the new error message, even online.

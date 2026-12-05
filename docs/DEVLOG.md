@@ -13,6 +13,19 @@ Format:
 
 ---
 
+## 2026-12-06 — Checkout errors, guest orders, admin-only access
+
+- Built: #19 failed orders stay on checkout with a message, button locks while saving;
+  #36 guest orders were refused by the database since 2026-07-25, now saved again (PR #20).
+  #37 only the admin can open `/admin` and change orders, menu, settings, challenge (PR #21).
+  #35 closed: not reproduced by hand (PR #19).
+- Learned: row-level security (RLS): database rules for who may read or change each row.
+  `insert().select()` also needs a read rule. Logged in is not the same as admin.
+- Problems: the #19 fix showed a hidden bug (#36) as soon as errors were visible.
+- Next: #38 guest order tracker; #2/#29, #3, #18 need decisions; old lint errors; Vitest.
+
+---
+
 ## 2026-12-05 — Six bug fixes merged
 
 - Built: fixed and merged #1 header crash (PR #11), #34 bag closes at checkout (#12),
