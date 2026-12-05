@@ -250,7 +250,8 @@ const CartDrawer = () => {
             </div>
 
             {/* ── Checkout button — primary action ── */}
-            <Link href="/checkout" className={styles.checkoutBtn}>
+            {/* ── Closes the drawer too, so it doesn't stay open on the checkout page ── */}
+            <Link href="/checkout" className={styles.checkoutBtn} onClick={toggleCart}>
               Proceed to Checkout
             </Link>
 

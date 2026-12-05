@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { toCents } from "@/lib/money";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import useOrderStore from "@/lib/useOrderStore";
@@ -30,9 +31,8 @@ const CheckoutPage = () => {
   const [customTip, setCustomTip] = useState("");
 
   // ── Calculate subtotal from cart items ──
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
+  const subtotal = toCents(
+    items.reduce((sum, item) => sum + item.price * item.quantity, 0),
   );
 
   // ── Promo code ──
@@ -103,12 +103,13 @@ const CheckoutPage = () => {
   };
 
   // ── Calculate tip from subtotal ──
-  const tipAmount =
+  const tipAmount = toCents(
     tipPercent !== null
       ? subtotal * (tipPercent / 100)
       : customTip
         ? parseFloat(customTip) || 0
-        : 0;
+        : 0,
+  );
 
   // ── Controls whether the payment section is visible ──
   const [showPayment, setShowPayment] = useState(false);
@@ -117,11 +118,12 @@ const CheckoutPage = () => {
   const deliveryFee = orderType === "pickup" ? 0 : subtotal >= 30 ? 0 : 5;
 
   // ── Discount amount ──
-  const discountAmount =
-    promoStatus === "valid" ? subtotal * (discount / 100) : 0;
+  const discountAmount = toCents(
+    promoStatus === "valid" ? subtotal * (discount / 100) : 0,
+  );
 
-  // ── Final total ──
-  const total = subtotal - discountAmount + deliveryFee + tipAmount;
+  // ── Final total (all parts in cents, so saved amounts match what's shown) ──
+  const total = toCents(subtotal - discountAmount + deliveryFee + tipAmount);
 
   // ── Payment form fields ──
   const [cardNumber, setCardNumber] = useState("");
