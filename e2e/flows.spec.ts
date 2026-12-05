@@ -120,9 +120,8 @@ test("checkout: pickup order with a promo code, saved and confirmed", async ({ p
   expect(savedOrders).toHaveLength(1);
   const order = savedOrders[0];
   expect(order).toMatchObject({ method: "pickup", customer_email: "test@example.com" });
-  // The site saves the total unrounded (8.091000000000001): review item #32.
-  // When #32 is fixed, make this strict: expect(order.total).toBe(8.09)
-  expect(order.total).toBeCloseTo(8.09, 2);
+  // -- Amounts are saved rounded to cents, the same as shown (review item #32) --
+  expect(order).toMatchObject({ subtotal: 8.99, discount: 0.9, delivery_fee: 0, tip: 0, total: 8.09 });
   expect(String(order.items)).toContain('"name":"101"');
 
   // -- The cart was emptied --
