@@ -105,6 +105,8 @@ export async function scrollThrough(page: Page, settleMs = 1500) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 400) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    // -- A real moment for the page to notice the scroll (slow CI machines missed it) --
+    await page.waitForTimeout(50);
     await advance(page, 100);
   }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

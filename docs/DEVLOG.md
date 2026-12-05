@@ -13,6 +13,20 @@ Format:
 
 ---
 
+## 2026-12-05 — CI on every pull request
+
+- Built: `.github/workflows/ci.yml` (macOS runner): install with frozen lockfile, type check,
+  build, all Playwright tests; report uploaded on failure. On CI Playwright only starts the
+  already built site. Supabase URL + anon key are repo secrets (added by hand). Review #12 ✅.
+- Learned: the approved Mac screenshots also pass on GitHub's Mac. A slower machine finds
+  timing bugs a fast laptop hides.
+- Problems: the first run found a real bug: `/secret-menu` without access can leave the
+  loading screen stuck forever (added to #3). That test is `test.fixme` until #3 is fixed.
+  Also #34 (cart drawer stays open after Proceed to Checkout) was found on the PR #7 preview.
+- Next: fixes in order, starting with #1 (header crash).
+
+---
+
 ## 2026-12-05 — Click-through tests: cart, checkout, secret menu
 
 - Built: `e2e/flows.spec.ts` (desktop), 4 tests:

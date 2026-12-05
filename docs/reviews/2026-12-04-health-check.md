@@ -52,6 +52,12 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - **Fix:** add a maximum wait (for example 8 s) to the loading screen, and a time limit on
   Supabase requests (`.abortSignal(AbortSignal.timeout(...))`). Show the error state
   instead of spinning forever.
+- **Second way to get stuck (found by CI, 2026-12-05):** open `/secret-menu` without access.
+  It redirects to `/menu` during the first 1.5 s of the loading screen; `LoadingScreen.tsx` then
+  sees a page change it missed (`prevPathname` was never updated), shows itself again and
+  never hides. Happens on slow machines (CI), rarely on a fast Mac.
+- **Proof when fixed:** turn the `test.fixme` "secret menu: no entry without unlocking" in
+  `e2e/flows.spec.ts` back into a normal test; it must pass on CI.
 
 ### 4. Any logged-in customer can open `/admin` ⬜
 - **Where:** `proxy.ts:35`
@@ -115,7 +121,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 
 ## 🛡️ Safety nets to add (not new features)
 
-### 12. CI ⬜
+### 12. CI ✅ (2026-12-05: type check, build and Playwright tests on every PR, macOS runner; lint after #6)
 GitHub Actions on every pull request: lint, type check, build (and tests once they exist).
 
 ### 13. One Playwright smoke test ✅ (2026-12-05: PR #4 screenshot tests for 6 pages × 2 sizes; click-through tests for cart, checkout and secret menu)

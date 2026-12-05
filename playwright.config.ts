@@ -69,8 +69,9 @@ export default defineConfig({
   ],
 
   // -- Build and start the site before testing; reuse it if already running locally --
+  // -- On CI the workflow has already built it (its own step), so only start it --
   webServer: {
-    command: `pnpm build && pnpm start -p ${PORT}`,
+    command: process.env.CI ? `pnpm start -p ${PORT}` : `pnpm build && pnpm start -p ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

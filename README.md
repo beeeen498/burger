@@ -192,6 +192,11 @@ cart, checkout (the order save is faked inside the test, never sent), and the se
 After changing menu data or queries, record again (reads only, needs `.env.local`):
 `pnpm e2e:record`
 
+**CI:** every pull request runs type check, build and all tests on GitHub
+(`.github/workflows/ci.yml`). It needs the repo secrets `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Settings → Secrets and variables → Actions).
+If it fails, download `playwright-report` from the run page to see the pictures.
+
 Tip: if a site is already running on port 3100, the tests reuse it. Rebuild it after code changes.
 
 ---
