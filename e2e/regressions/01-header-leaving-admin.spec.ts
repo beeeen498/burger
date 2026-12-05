@@ -1,7 +1,7 @@
-import { test, expect, pauseTime, stepUntilLoaded } from "./helpers";
+import { test, expect, pauseTime, stepUntilLoaded } from "../helpers";
 
-// ----- Bugs that were fixed: each test first failed, then passed after the fix -----
-// Desktop only: these bugs don't depend on screen size.
+// ----- Review item #1: leaving /admin crashed the whole site -----
+// Failed before the fix, passes after it. Desktop only (not about screen size).
 
 test.describe.configure({ timeout: 120_000 });
 test.skip(({ isMobile }) => isMobile, "desktop only");
