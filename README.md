@@ -183,6 +183,10 @@ with approved pictures in `e2e/__screenshots__/`. A difference fails the test.
 - 3D canvases are covered with pink boxes (they move); background shapes and the logo
   glitch are hidden (`e2e/screenshot.css`). Check those by eye.
 
+**Click-through tests** (`e2e/flows.spec.ts`, desktop) use the site like a visitor:
+cart, checkout (the order save is faked inside the test, never sent), and the secret menu
+(including the Ctrl+Shift+K dev shortcut).
+
 **No real backend in tests.** Supabase answers are replayed from `e2e/fixtures/supabase.har`
 (codes replaced with `TESTCODE` / `TESTPROMO`); anything not recorded fails instead of going online.
 After changing menu data or queries, record again (reads only, needs `.env.local`):
