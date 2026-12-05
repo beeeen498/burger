@@ -35,12 +35,17 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
     const handleExpired = () => setShowSecret(false);
     window.addEventListener("secretMenuExpired", handleExpired);
 
+    // ── Show the link as soon as the code is entered (sent by SecretLock) ──
+    const handleUnlocked = () => setShowSecret(true);
+    window.addEventListener("secretMenuUnlocked", handleUnlocked);
+
     const interval = setInterval(() => {
       if (!isSecretMenuActive()) setShowSecret(false);
     }, 30000);
 
     return () => {
       window.removeEventListener("secretMenuExpired", handleExpired);
+      window.removeEventListener("secretMenuUnlocked", handleUnlocked);
       clearInterval(interval);
     };
   }, [pathname]);
