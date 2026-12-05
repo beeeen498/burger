@@ -227,7 +227,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   `<Canvas>`, so only that box waits. Check with the screenshot tests (no visual change expected
   once loaded). Shrinking the models (item 8) helps too.
 
-### 30. House Sauce has no 3D model ⬜ ⚠️
+### 30. House Sauce has no 3D model ✅ (2026-12-05: replaced by Garlic Mayo and Hot Honey; all sauces $0.50)
 - **Found by:** checking the PR #4 preview (2026-12-05).
 - **What:** the `house-sauce` menu item points to `/3d-models/house_sauce.glb`, which doesn't exist,
   so its card shows an empty box. `garlic_mayo.glb` and `hot_honey.glb` exist but no item uses them.
@@ -237,7 +237,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   `menu_items` rows (database change: ask first). The admin "+ Add Item" can't save sauces yet (item 18).
   After that, record the test data again (`pnpm e2e:record`) and update the menu screenshots.
 
-### 31. Fries look tilted on the small extras card ⬜ (on hold)
+### 31. Fries look tilted on the small extras card ✅ (2026-12-05: couldn't reproduce; looks fine on the live site)
 - **Found by:** checking the PR #4 preview (2026-12-05). Only on the small card in Extras;
   fries elsewhere (meal scenes) look fine.
 - **Tried:** the intended tilt from item 23 (`[0.3, 0.3, 0]` for extras). Rejected: it looked worse.
