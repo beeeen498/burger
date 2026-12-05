@@ -15,6 +15,18 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-05 — Failed orders looked successful, double-clicks saved twice (#19)
+
+- Symptom: if the database refused an order, the customer still saw "Order confirmed".
+  Clicking Place Order twice quickly could save the same order twice.
+- Error: test `#19 a failed order stays on checkout and says so`: no message, page left checkout.
+- Cause: the insert error was only written to the console (`console.error`), then the code went on
+  to the confirmation page anyway. The button had no "saving" lock.
+- Fix: on error, stay on checkout and show "We couldn't place your order. Nothing was charged.
+  Please try again."; the button is disabled and says "Placing order…" while saving.
+  Branch `fix/19-checkout-failed-order`.
+- Lesson: `console.error` is not error handling: the user must see it. Lock any button that saves.
+
 ## 2026-12-05 — Checkout saved amounts with float noise (#32)
 
 - Symptom: an order shown as "$8.09" was saved as `8.091000000000001`.
