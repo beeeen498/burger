@@ -70,6 +70,14 @@ test("#19 a double-click saves the order only once", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(posts).toHaveLength(1);
 
+  // -- Guests may add orders but not read them (database rules), so the save must
+  //    bring its own id and not ask to read the row back (no `select=` in the address) --
+  const request = posts[0].request();
+  expect(new URL(request.url()).searchParams.has("select")).toBe(false);
+  expect(request.postDataJSON().id).toMatch(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  );
+
   // -- Let the save finish: confirmation page --
   await posts[0].fulfill({ status: 201, json: { id: "test-order-1" } });
   await stepUntilLoaded(page, "ORDER SMASH'D! 🍔");

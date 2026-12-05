@@ -607,37 +607,37 @@ const CheckoutPage = () => {
                           // ── Save order to Supabase for admin dashboard ──
                           // If saving fails, stay on checkout and say so: never show a confirmation
                           // for an order the kitchen will never see.
-                          let orderId: string;
+                          // The id is made here and nothing is read back: guests may add orders
+                          // but not read them (database rules), so reading back would fail.
+                          const orderId = crypto.randomUUID();
                           try {
-                          const {
-                            data: { user },
-                          } = await supabase.auth.getUser();
+                            const {
+                              data: { user },
+                            } = await supabase.auth.getUser();
 
-                          const { data: orderRow, error } = await supabase
-                            .from("orders")
-                            .insert({
-                              order_number: orderNumber,
-                              items: JSON.stringify(items),
-                              subtotal,
-                              delivery_fee: deliveryFee,
-                              tip: tipAmount,
-                              discount: discountAmount,
-                              total,
-                              method: orderType,
-                              customer_name: name || "Pickup Guest",
-                              customer_email: email,
-                              phone: phone || null,
-                              address:
-                                orderType === "delivery"
-                                  ? `${street}, ${city}`
-                                  : null,
-                              user_id: user?.id ?? null,
-                            })
-                            .select("id")
-                            .single();
+                            const { error } = await supabase
+                              .from("orders")
+                              .insert({
+                                id: orderId,
+                                order_number: orderNumber,
+                                items: JSON.stringify(items),
+                                subtotal,
+                                delivery_fee: deliveryFee,
+                                tip: tipAmount,
+                                discount: discountAmount,
+                                total,
+                                method: orderType,
+                                customer_name: name || "Pickup Guest",
+                                customer_email: email,
+                                phone: phone || null,
+                                address:
+                                  orderType === "delivery"
+                                    ? `${street}, ${city}`
+                                    : null,
+                                user_id: user?.id ?? null,
+                              });
 
-                          if (error) throw error;
-                          orderId = orderRow.id;
+                            if (error) throw error;
                           } catch (err) {
                             console.error("Order insert error:", err);
                             setOrderError(
