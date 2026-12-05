@@ -157,11 +157,12 @@ test("secret menu: dev shortcut, wrong code, right code, secret page", async ({ 
   await expect(input).toHaveValue("");
   await expect(page.getByText("Secret menu unlocked")).toHaveCount(0);
 
-  // -- Right code (any case): unlocked --
+  // -- Right code (any case): unlocked, link in the nav right away --
   await input.fill("testcode");
   await input.press("Enter");
   const success = page.getByRole("link", { name: "🔓 Secret menu unlocked — tap to enter!" });
   await expect(success).toBeVisible();
+  await expect(page.getByRole("link", { name: "🔒 Secret Menu" }).first()).toBeAttached();
 
   // -- Into the secret menu --
   await success.click();
@@ -169,8 +170,4 @@ test("secret menu: dev shortcut, wrong code, right code, secret page", async ({ 
   await expect(page).toHaveURL(/\/secret-menu$/);
   await expect(page.getByRole("heading", { name: "Secret Menu" })).toBeVisible();
 
-  // -- The nav now has the secret link --
-  // Checked after changing page: right after unlocking it doesn't appear yet (review item #33).
-  // When #33 is fixed, move this check up, right after the success message.
-  await expect(page.getByRole("link", { name: "🔒 Secret Menu" }).first()).toBeAttached();
 });

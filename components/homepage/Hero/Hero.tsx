@@ -311,4 +311,4 @@ export default function Hero() {
   );
 }
 
-useGLTF.preload("/3d-models/burger1.glb");
+useGLTF.preload("/3d-models/burger.glb"); // the model this component actually uses

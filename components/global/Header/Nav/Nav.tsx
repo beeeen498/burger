@@ -19,6 +19,10 @@ const Nav = () => {
     const handleExpired = () => setShowSecret(false);
     window.addEventListener("secretMenuExpired", handleExpired);
 
+    // ── Show the link as soon as the code is entered (sent by SecretLock) ──
+    const handleUnlocked = () => setShowSecret(true);
+    window.addEventListener("secretMenuUnlocked", handleUnlocked);
+
     // ── Re-check every 30 seconds in case timer expired ──
     const interval = setInterval(() => {
       if (!isSecretMenuActive()) setShowSecret(false);
@@ -26,6 +30,7 @@ const Nav = () => {
 
     return () => {
       window.removeEventListener("secretMenuExpired", handleExpired);
+      window.removeEventListener("secretMenuUnlocked", handleUnlocked);
       clearInterval(interval);
     };
   }, [pathname]);
