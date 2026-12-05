@@ -118,7 +118,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 ### 12. CI ⬜
 GitHub Actions on every pull request: lint, type check, build (and tests once they exist).
 
-### 13. One Playwright smoke test ⬜
+### 13. One Playwright smoke test 🟨 (2026-12-05: screenshot tests for 6 pages × 2 sizes; click-through flows still to do)
 A real browser goes through: home → menu → build a burger → checkout → confirmation.
 Mock Supabase with `page.route`. This catches crashes like item 1 before a demo.
 
@@ -217,12 +217,21 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   render it in development if you don't want visitors to skip the trail.
 - `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`.
 
+### 29. One loading 3D model blanks the whole page ⬜
+- **Found by:** the screenshot tests (2026-12-05).
+- **What:** React Three Fiber's `<Canvas>` uses Suspense. While *any* `.glb` is still loading,
+  it suspends the whole page above it, including the `LoadingScreen`. On a slow connection
+  visitors see nothing until every model (28 MB, item 8) has arrived.
+- **Fix:** wrap each canvas's 3D content in its own `<Suspense fallback={null}>` inside the
+  `<Canvas>`, so only that box waits. Check with the screenshot tests (no visual change expected
+  once loaded). Shrinking the models (item 8) helps too.
+
 ---
 
 ## Suggested order
 
 Safety net first (12, 13), so every fix can be checked for changes in look or behaviour:
 
-13 + 12 → 1 → 2 → 3 → 19 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 4 → 23 → 25 → 26 → 28
+13 + 12 → 1 → 2 → 3 → 19 → 18 → 6 (lint ignore + rules of hooks) → 5 → 20 → 21 → 11 → 7 → 14 → 16 → 9 → 10 → 24 → 27 → 22 → 15 → 8 → 29 → 4 → 23 → 25 → 26 → 28
 
 Items marked ⚠️ change behaviour or looks on purpose: decide before fixing.

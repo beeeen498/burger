@@ -1,0 +1,12 @@
+/* Applied only while Playwright takes screenshots (see visual.spec.ts).
+   2D background canvases (floating shapes, matrix rain) are random on every load. */
+canvas[style*="pointer-events"],
+canvas[class*="MatrixRain-module"] {
+  visibility: hidden !important;
+}
+
+/* Logo glitch: red/blue copies flash for 0.2 s at random moments (Header, StickyHeader). */
+[class*="__glitch"]::before,
+[class*="__glitch"]::after {
+  display: none !important;
+}
