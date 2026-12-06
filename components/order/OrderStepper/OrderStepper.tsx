@@ -21,6 +21,9 @@ const STEP_ICONS: Record<string, string> = {
   delivered: "📦",
 };
 
+// ── How often the status is checked again ──
+const STATUS_POLL_INTERVAL = 15_000;
+
 interface OrderStepperProps {
   supabaseOrderId: string;
 }
@@ -30,16 +33,22 @@ const OrderStepper = ({ supabaseOrderId }: OrderStepperProps) => {
 
   // ── Fetch current status + subscribe to realtime changes ──
   useEffect(() => {
+    // ── Guests can't read the orders table, so ask the database function that only
+    //    returns this order's status (review item #38, supabase/policies/) ──
     const fetchStatus = async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("status")
-        .eq("id", supabaseOrderId)
-        .maybeSingle();
-      if (data?.status) setStatus(data.status);
+      const { data, error } = await supabase.rpc("get_order_status", {
+        order_id: supabaseOrderId,
+      });
+      if (error) {
+        console.error("Order status error:", error.message);
+        return;
+      }
+      if (typeof data === "string") setStatus(data);
     };
 
     fetchStatus();
+    // ── Check again regularly: live updates (below) only reach logged-in customers ──
+    const poll = setInterval(fetchStatus, STATUS_POLL_INTERVAL);
 
     const channel = supabase
       .channel(`order-${supabaseOrderId}-${Date.now()}`)
@@ -63,6 +72,7 @@ const OrderStepper = ({ supabaseOrderId }: OrderStepperProps) => {
       });
 
     return () => {
+      clearInterval(poll);
       supabase.removeChannel(channel);
     };
   }, [supabaseOrderId]);
@@ -81,7 +91,11 @@ const OrderStepper = ({ supabaseOrderId }: OrderStepperProps) => {
           const isCurrent = i === currentIndex;
 
           return (
-            <div key={step} className={styles.stepWrapper}>
+            <div
+              key={step}
+              className={styles.stepWrapper}
+              aria-current={isCurrent ? "step" : undefined}
+            >
               {/* ── Connector line ── */}
               {i > 0 && (
                 <div
