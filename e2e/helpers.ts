@@ -1,5 +1,5 @@
 import path from "node:path";
-import { test as base, expect, type Page, type Request } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type Request } from "@playwright/test";
 
 // ----- Shared test setup -----
 // Every test imports `test` from here instead of "@playwright/test",
@@ -36,7 +36,7 @@ export const test = base.extend<{ fakeBackend: void }>({
 
 export { expect };
 
-const LOADING_SCREEN = '[class*="LoadingScreen-module"][class*="__loadingScreen"]';
+const LOADING_SCREEN = '[data-testid="loading-screen"]';
 
 // -- 3D model downloads still running, per page --
 const pendingModels = new WeakMap<Page, Set<Request>>();
@@ -72,6 +72,18 @@ export async function advance(page: Page, ms: number) {
   for (let done = 0; done < ms; done += 400) {
     await page.clock.fastForward(Math.min(400, ms - done));
   }
+}
+
+// -- Step the paused clock until something appears (e.g. after a click) --
+// Since Next 16.5 some updates wait on a timer, so with the clock paused they never show.
+// A fixed wait can run before React has seen the click, so keep stepping until it's there.
+export async function stepUntilVisible(page: Page, locator: Locator) {
+  await expect
+    .poll(async () => {
+      await advance(page, 100);
+      return locator.isVisible();
+    }, { timeout: 10_000 })
+    .toBe(true);
 }
 
 // -- Jump time forward until the page is really shown --
@@ -115,7 +127,7 @@ export async function scrollThrough(page: Page, settleMs = 1500) {
 }
 
 // -- 2D background canvases (floating shapes, matrix rain): random every load --
-const BACKGROUND_CANVAS = 'canvas[style*="pointer-events"], canvas[class*="MatrixRain-module"]';
+const BACKGROUND_CANVAS = 'canvas[style*="pointer-events"], canvas[data-testid="matrix-rain"]';
 
 // -- CSS applied while taking screenshots: hides the background canvases (same selector) --
 export const SCREENSHOT_CSS = path.join(__dirname, "screenshot.css");
@@ -124,6 +136,6 @@ export const SCREENSHOT_CSS = path.join(__dirname, "screenshot.css");
 export function movingParts(page: Page) {
   return [
     page.locator(`canvas:not(${BACKGROUND_CANVAS.replace(", ", "):not(")})`), // 3D burgers only
-    page.locator('[class*="BurgerOfTheDay-module"][class*="__timer"]'), // countdown
+    page.getByTestId("botd-timer"), // countdown
   ];
 }

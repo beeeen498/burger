@@ -76,7 +76,7 @@ export default function LoadingScreen() {
   if (!visible) return null;
 
   return (
-    <div className={styles.loadingScreen}>
+    <div className={styles.loadingScreen} data-testid="loading-screen">
       <div className={styles.burgerWrapper}>
         <div className={styles.ring} />
         <svg

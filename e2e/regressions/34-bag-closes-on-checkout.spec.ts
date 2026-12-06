@@ -1,4 +1,4 @@
-import { test, expect, pauseTime, stepUntilLoaded } from "../helpers";
+import { test, expect, pauseTime, stepUntilLoaded, stepUntilVisible } from "../helpers";
 
 // ----- Review item #34: the bag stayed open on the checkout page -----
 // Failed before the fix, passes after it. Desktop only (not about screen size).
@@ -13,7 +13,7 @@ test("#34 bag closes after Proceed to Checkout", async ({ page }) => {
 
   // -- One 101 in the bag, open the bag --
   await page
-    .locator('[class*="MenuCard-module"]')
+    .getByTestId("menu-card")
     .filter({ has: page.getByRole("heading", { name: "101", exact: true }) })
     .first()
     .getByRole("button", { name: "Add to Cart" })
@@ -22,10 +22,8 @@ test("#34 bag closes after Proceed to Checkout", async ({ page }) => {
     .getByRole("main")
     .getByRole("button", { name: "Open cart" })
     .click();
-  const drawer = page.locator(
-    '[class*="CartDrawer-module"][class*="__drawer"]',
-  );
-  await expect(drawer).toBeVisible();
+  const drawer = page.getByTestId("cart-drawer");
+  await stepUntilVisible(page, drawer);
 
   // -- Go to checkout: the bag is gone and the page can scroll --
   await drawer.getByRole("link", { name: "Proceed to Checkout" }).click();
