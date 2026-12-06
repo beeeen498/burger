@@ -9,6 +9,8 @@ import styles from "./LoadingScreen.module.scss";
 const MIN_DISPLAY_TIME = 1500;
 const MIN_NAV_TIME = 600;
 const DOT_INTERVAL = 400;
+// ── Never show the loader longer than this, whatever is stuck (review item #3) ──
+const MAX_WAIT = 8000;
 
 export default function LoadingScreen() {
   const [visible, setVisible] = useState(true);
@@ -58,12 +60,21 @@ export default function LoadingScreen() {
   }, [isPageReady]);
 
   // ---------- catch route change immediately (no flash) ----------
-  if (firstLoadDone.current && pathname !== prevPathname.current) {
+  // The path is always tracked, also during the first load: a redirect in the first
+  // 1.5 s (e.g. /secret-menu → /menu) used to be "seen" later and show the loader forever.
+  if (pathname !== prevPathname.current) {
     prevPathname.current = pathname;
-    if (!visible) {
+    if (firstLoadDone.current && !visible) {
       setVisible(true);
     }
   }
+
+  // ---------- safety net: hide after MAX_WAIT, even if the page never says it's ready ----------
+  useEffect(() => {
+    if (!visible) return;
+    const timer = setTimeout(() => setVisible(false), MAX_WAIT);
+    return () => clearTimeout(timer);
+  }, [visible]);
 
   // ---------- block scroll while visible ----------
   useEffect(() => {
