@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { BurgerIngredients } from "@/lib/burgerUtils";
+import { BURGER_CATEGORIES, CATEGORY_LABELS, MENU_CATEGORIES } from "@/lib/menuCategories";
 import styles from "./MenuDrawer.module.scss";
 
 // -- Menu item shape for the drawer --
@@ -37,7 +38,7 @@ const EMPTY_ITEM: MenuItemData = {
   name: "",
   slug: "",
   description: "",
-  category: "burgers",
+  category: "single",
   price: 0,
   meal_price: null,
   calories: 0,
@@ -53,8 +54,7 @@ const EMPTY_ITEM: MenuItemData = {
   ingredients: null,
 };
 
-// -- Category options --
-const CATEGORIES = ["burgers", "specials", "sides", "desserts", "breakfast"];
+// -- Category options: the same list the menu page shows (lib/menuCategories.ts) --
 
 // -- Available side items --
 const SIDE_OPTIONS = [
@@ -238,9 +238,9 @@ export default function MenuDrawer({
               value={item.category}
               onChange={(e) => updateField("category", e.target.value)}
             >
-              {CATEGORIES.map((cat) => (
+              {MENU_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                  {CATEGORY_LABELS[cat]}
                 </option>
               ))}
             </select>
@@ -274,8 +274,8 @@ export default function MenuDrawer({
             </label>
           </div>
 
-          {/* ----- Ingredients (burgers/specials only) ----- */}
-          {(item.category === "burgers" || item.category === "specials") && (
+          {/* ----- Ingredients (burgers only) ----- */}
+          {BURGER_CATEGORIES.includes(item.category) && (
             <div className={styles.ingredientsSection}>
               <h3 className={styles.badgeTitle}>Ingredients</h3>
 

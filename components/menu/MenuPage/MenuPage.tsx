@@ -17,6 +17,7 @@ import SecretLock from "../SecretLock/SecretLock";
 import CalorieFilter from "../CalorieFilter/CalorieFilter";
 import SurpriseModal from "../SurpriseModal/SurpriseModal";
 
+import { CATEGORY_LABELS, MENU_CATEGORIES } from "@/lib/menuCategories";
 import styles from "./MenuPage.module.scss";
 
 // ── DEV ONLY — force breakfast items to always show ──
@@ -49,24 +50,8 @@ export interface MenuItem {
   created_at: string;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  single: "Singles",
-  meal: "Meal Items",
-  breakfast: "Breakfast",
-  extras: "Extras",
-  sauces: "Sauces",
-  desserts: "Desserts",
-};
-
-// ── Category order ──────────────────────────────────
-const CATEGORIES = [
-  "single",
-  "meal",
-  "breakfast",
-  "extras",
-  "sauces",
-  "desserts",
-];
+// ── Category order and labels: shared with the admin (lib/menuCategories.ts) ──
+const CATEGORIES = MENU_CATEGORIES;
 
 // ── Categories that use the small card layout ──
 const SMALL_CARD_CATEGORIES = ["extras", "sauces", "desserts"];

@@ -7,6 +7,7 @@ import BurgerCanvas from "@/components/global/BurgerCanvas/BurgerCanvas";
 import useCartStore from "@/lib/useCartStore";
 import SimpleModelCanvas from "@/components/global/SimpleModelCanvas/SimpleModelCanvas";
 import { MenuItem } from "../MenuPage/MenuPage";
+import { BURGER_CATEGORIES } from "@/lib/menuCategories";
 import styles from "./MenuCard.module.scss";
 
 interface MenuCardProps {
@@ -91,7 +92,7 @@ export default function MenuCard({ item }: MenuCardProps) {
   const handleCardClick = () => {
     if (
       !item.is_sold_out &&
-      (item.category === "single" || item.category === "meal")
+      BURGER_CATEGORIES.includes(item.category)
     ) {
       router.push(`/menu/${item.slug}`);
     }
