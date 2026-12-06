@@ -44,7 +44,7 @@ const CartDrawer = () => {
       <div className={styles.overlay} onClick={toggleCart} />
 
       {/* ── Drawer panel ── */}
-      <div className={styles.drawer}>
+      <div className={styles.drawer} data-testid="cart-drawer">
         {/* ── Header — title + close button ── */}
         <div className={styles.header}>
           <h2 className={styles.title}>Your Bag</h2>
@@ -200,7 +200,7 @@ const CartDrawer = () => {
                       >
                         −
                       </button>
-                      <span className={styles.qtyNum}>{item.quantity}</span>
+                      <span className={styles.qtyNum} data-testid="cart-qty">{item.quantity}</span>
                       <button
                         className={styles.qtyBtn}
                         onClick={() =>
@@ -246,7 +246,7 @@ const CartDrawer = () => {
             {/* ── Total row ── */}
             <div className={styles.totalRow}>
               <span className={styles.totalLabel}>Total</span>
-              <span className={styles.totalPrice}>${total.toFixed(2)}</span>
+              <span className={styles.totalPrice} data-testid="cart-total">${total.toFixed(2)}</span>
             </div>
 
             {/* ── Checkout button — primary action ── */}

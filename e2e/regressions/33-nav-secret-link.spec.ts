@@ -1,4 +1,4 @@
-import { test, expect, pauseTime, stepUntilLoaded, advance } from "../helpers";
+import { test, expect, pauseTime, stepUntilLoaded, stepUntilVisible, advance } from "../helpers";
 
 // ----- Review item #33: the nav's secret link only appeared after changing page -----
 // Failed before the fix, passes after it. Desktop only (not about screen size).
@@ -19,6 +19,7 @@ test("#33 nav shows the secret link right after unlocking", async ({ page }) => 
 
   await page.getByRole("button", { name: "Secret menu" }).click();
   const input = page.getByPlaceholder("Enter code...");
+  await stepUntilVisible(page, input);
   await input.fill("TESTCODE");
   await input.press("Enter");
   await expect(page.getByText("Secret menu unlocked")).toBeVisible();
