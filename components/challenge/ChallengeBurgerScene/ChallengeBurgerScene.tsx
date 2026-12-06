@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { stackBurgerLayers, buildChallengeSequence } from "@/lib/burgerUtils";
@@ -140,7 +141,7 @@ function ChallengeBurger() {
 export default function ChallengeBurgerScene() {
   return (
     <div className={styles.sceneWrapper}>
-      <Canvas
+      <SafeCanvas
         camera={{ position: [0, 0, CAM_Z], fov: CAM_FOV }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
@@ -183,7 +184,7 @@ export default function ChallengeBurgerScene() {
           drift={false}
         />{" "}
         {/* behind */}
-      </Canvas>
+      </SafeCanvas>
     </div>
   );
 }
