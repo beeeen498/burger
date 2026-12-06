@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas";
 import { useGLTF } from "@react-three/drei";
 import { FaChevronDown } from "react-icons/fa";
 import * as THREE from "three";
 import Header from "@/components/global/Header/Header";
 import CodeReveal from "./CodeReveal/CodeReveal";
-import BurgerErrorBoundary from "./BurgerErrorBoundary";
 import styles from "./Hero.module.scss";
 
 // ── localStorage key ──────────────────────────────────
@@ -271,20 +271,18 @@ export default function Hero() {
 
         {/* ── Burger canvas — clickable for secret menu ── */}
         <div className={styles.burger} onClick={handleBurgerClick}>
-          <BurgerErrorBoundary>
-            <Canvas
-              camera={{ position: [0, 5.5, 250], fov: 35 }}
-              gl={{ antialias: true, alpha: true }}
-              onCreated={({ gl, scene }) => {
-                gl.setClearColor(0x000000, 0);
-                scene.background = null;
-              }}
-            >
-              <ambientLight intensity={1.2} />
-              <directionalLight position={[5, 5, 5]} intensity={1.2} />
-              <BurgerModel clickCount={clickCount} />
-            </Canvas>
-          </BurgerErrorBoundary>
+          <SafeCanvas
+            camera={{ position: [0, 5.5, 250], fov: 35 }}
+            gl={{ antialias: true, alpha: true }}
+            onCreated={({ gl, scene }) => {
+              gl.setClearColor(0x000000, 0);
+              scene.background = null;
+            }}
+          >
+            <ambientLight intensity={1.2} />
+            <directionalLight position={[5, 5, 5]} intensity={1.2} />
+            <BurgerModel clickCount={clickCount} />
+          </SafeCanvas>
         </div>
 
         {/* ── Secret code reveal — appears after click 5 ── */}
