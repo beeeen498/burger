@@ -14,7 +14,7 @@ async function goToPayment(page: Page) {
   await page.goto("/menu");
   await stepUntilLoaded(page, "Singles");
   await page
-    .locator('[class*="MenuCard-module"]')
+    .getByTestId("menu-card")
     .filter({ has: page.getByRole("heading", { name: "101", exact: true }) })
     .first()
     .getByRole("button", { name: "Add to Cart" })

@@ -234,7 +234,7 @@ export default function BurgerOfTheDay({ onReady }: BurgerOfTheDayProps) {
 
         <div className={styles.countdown}>
           <span className={styles.countdownLabel}>Ends in</span>
-          <div className={styles.timer}>
+          <div className={styles.timer} data-testid="botd-timer">
             <div className={styles.timeBlock}>
               <span className={styles.timeNum}>{pad(timeLeft.hours)}</span>
               <span className={styles.timeLabel}>hrs</span>

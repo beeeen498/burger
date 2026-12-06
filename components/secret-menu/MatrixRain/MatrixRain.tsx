@@ -143,5 +143,5 @@ export default function MatrixRain() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className={styles.canvas} />;
+  return <canvas ref={canvasRef} className={styles.canvas} data-testid="matrix-rain" />;
 }

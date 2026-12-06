@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect, pauseTime, stepUntilLoaded, advance } from "./helpers";
+import { test, expect, pauseTime, stepUntilLoaded, stepUntilVisible, advance } from "./helpers";
 
 // ----- Click-through tests: a visitor using the site -----
 // Same fake backend as the screenshot tests (recorded Supabase answers, no real database).
@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 // -- The big card on /menu with this exact name (e.g. "101", not "101 Meal") --
 function menuCard(page: Page, name: string) {
   return page
-    .locator('[class*="MenuCard-module"]')
+    .getByTestId("menu-card")
     .filter({ has: page.getByRole("heading", { name, exact: true }) })
     .first();
 }
@@ -33,11 +33,12 @@ function menuCard(page: Page, name: string) {
 //  the screen until you scroll, and Playwright still counts it as visible.)
 async function openCart(page: Page) {
   await page.getByRole("main").getByRole("button", { name: "Open cart" }).click();
+  await stepUntilVisible(page, page.getByTestId("cart-drawer"));
 }
 
 // -- The cart drawer (the panel that slides in from the side) --
 function cartDrawer(page: Page) {
-  return page.locator('[class*="CartDrawer-module"][class*="__drawer"]');
+  return page.getByTestId("cart-drawer");
 }
 
 test("cart: add, change quantity, survive a refresh, clear", async ({ page }) => {
@@ -56,15 +57,15 @@ test("cart: add, change quantity, survive a refresh, clear", async ({ page }) =>
 
   // -- + → quantity 2, total doubles --
   await drawer.getByRole("button", { name: "+" }).click();
-  await expect(drawer.locator('[class*="__qtyNum"]')).toHaveText("2");
-  await expect(drawer.locator('[class*="__totalPrice"]')).toHaveText("$17.98");
+  await expect(drawer.getByTestId("cart-qty")).toHaveText("2");
+  await expect(drawer.getByTestId("cart-total")).toHaveText("$17.98");
 
   // -- Refresh: the cart is saved in the browser, so it's still there --
   await page.reload();
   await stepUntilLoaded(page, "Singles");
   await openCart(page);
   await advance(page, 500);
-  await expect(drawer.locator('[class*="__totalPrice"]')).toHaveText("$17.98");
+  await expect(drawer.getByTestId("cart-total")).toHaveText("$17.98");
 
   // -- Clear Cart asks first, then empties the bag --
   await drawer.getByRole("button", { name: "Clear Cart" }).click();
@@ -152,6 +153,7 @@ test("secret menu: dev shortcut, wrong code, right code, secret page", async ({ 
   // -- Wrong code: input is cleared, still locked --
   await lock.click();
   const input = page.getByPlaceholder("Enter code...");
+  await stepUntilVisible(page, input);
   await input.fill("WRONG");
   await input.press("Enter");
   await expect(input).toHaveValue("");
@@ -161,7 +163,7 @@ test("secret menu: dev shortcut, wrong code, right code, secret page", async ({ 
   await input.fill("testcode");
   await input.press("Enter");
   const success = page.getByRole("link", { name: "🔓 Secret menu unlocked — tap to enter!" });
-  await expect(success).toBeVisible();
+  await stepUntilVisible(page, success);
   await expect(page.getByRole("link", { name: "🔒 Secret Menu" }).first()).toBeAttached();
 
   // -- Into the secret menu --

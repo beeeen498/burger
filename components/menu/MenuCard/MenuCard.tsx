@@ -101,6 +101,7 @@ export default function MenuCard({ item }: MenuCardProps) {
   return (
     <article
       ref={cardRef}
+      data-testid="menu-card"
       className={`${styles.card} ${item.is_sold_out ? styles.soldOut : ""}`}
       onClick={handleCardClick}
     >
