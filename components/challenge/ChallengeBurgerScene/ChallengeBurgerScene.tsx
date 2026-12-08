@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { stackBurgerLayers, buildChallengeSequence } from "@/lib/burgerUtils";
 import styles from "./ChallengeBurgerScene.module.scss";
+import { BURGER_MODEL } from "@/lib/modelPaths";
 
 const PATTY_COUNT = 20;
 const LAYER_SEQUENCE = buildChallengeSequence(PATTY_COUNT);
@@ -93,7 +94,7 @@ function Cloud({ position, scale, speed, opacity, drift }: CloudProps) {
 
 // challenge burger model
 function ChallengeBurger() {
-  const { scene } = useGLTF("/3d-models/burger.glb") as any;
+  const { scene } = useGLTF(BURGER_MODEL) as any;
   const { camera } = useThree();
 
   const groupRef = useRef<THREE.Group>(null);
@@ -189,4 +190,4 @@ export default function ChallengeBurgerScene() {
   );
 }
 
-useGLTF.preload("/3d-models/burger.glb");
+useGLTF.preload(BURGER_MODEL);

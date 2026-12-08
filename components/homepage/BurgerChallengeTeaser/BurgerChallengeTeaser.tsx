@@ -9,6 +9,7 @@ import { stackBurgerLayers, buildChallengeSequence } from "@/lib/burgerUtils";
 import Cta from "@/components/global/Cta/Cta";
 import * as THREE from "three";
 import styles from "./BurgerChallengeTeaser.module.scss";
+import { BURGER_MODEL, modelPath } from "@/lib/modelPaths";
 
 const PATTY_COUNT = 20;
 const LAYER_SEQUENCE = buildChallengeSequence(PATTY_COUNT);
@@ -70,7 +71,7 @@ function StackedBurger({
   camFov,
   windowWidth,
 }: StackedBurgerProps) {
-  const { scene } = useGLTF("/3d-models/burger.glb") as any;
+  const { scene } = useGLTF(BURGER_MODEL) as any;
   const { camera } = useThree();
 
   const phase = useRef<"idle" | "descend" | "pause" | "ascend" | "restart">(
@@ -268,13 +269,13 @@ export default function BurgerChallengeTeaser() {
             />
 
             <SideItem
-              model="/3d-models/french_fries.glb"
+              model={modelPath("french_fries")}
               position={[-2, -1, -10]}
               scale={0.1}
               rotation={[0.4, 0, 0]}
             />
             <SideItem
-              model="/3d-models/vanilla_milkshake.glb"
+              model={modelPath("vanilla_milkshake")}
               position={[12, -1, -10]}
               scale={0.1}
               rotation={[0.4, 0, 0]}
@@ -306,6 +307,6 @@ export default function BurgerChallengeTeaser() {
   );
 }
 
-useGLTF.preload("/3d-models/burger.glb");
-useGLTF.preload("/3d-models/french_fries.glb");
-useGLTF.preload("/3d-models/vanilla_milkshake.glb");
+useGLTF.preload(BURGER_MODEL);
+useGLTF.preload(modelPath("french_fries"));
+useGLTF.preload(modelPath("vanilla_milkshake"));
