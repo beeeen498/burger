@@ -12,6 +12,7 @@ import MenuFilters from "../MenuFilters/MenuFilters";
 import SecretMenuBanner from "../SecretMenuBanner/SecretMenuBanner";
 import BurgerOfTheDay from "../BurgerOfTheDay/BurgerOfTheDay";
 import MenuCard from "../MenuCard/MenuCard";
+import { isOpenAt } from "@/lib/menuHours";
 import SmallCard from "../SmallCard/SmallCard";
 import SecretLock from "../SecretLock/SecretLock";
 import CalorieFilter from "../CalorieFilter/CalorieFilter";
@@ -58,6 +59,8 @@ const SMALL_CARD_CATEGORIES = ["extras", "sauces", "desserts"];
 
 export default function MenuPage() {
   const [items, setItems] = useState<MenuItem[]>([]);
+  // -- The visitor's clock, read once when the menu arrives (opening hours are checked against it) --
+  const [checkedAt, setCheckedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -108,6 +111,7 @@ export default function MenuPage() {
       } else {
         // -- Items outside their opening hours stay listed (the cards grey them out) --
         setItems(data || []);
+        setCheckedAt(new Date());
       }
       setLoading(false);
     }
@@ -246,7 +250,11 @@ export default function MenuPage() {
                     SMALL_CARD_CATEGORIES.includes(category) ? (
                       <SmallCard key={item.id} item={item} />
                     ) : (
-                      <MenuCard key={item.id} item={item} />
+                      <MenuCard
+                        key={item.id}
+                        item={item}
+                        closed={checkedAt !== null && !isOpenAt(item, checkedAt)}
+                      />
                     ),
                   )}
                 </div>

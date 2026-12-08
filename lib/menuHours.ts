@@ -30,3 +30,9 @@ export function isOpenAt(item: OpeningHours, now: Date): boolean {
   const current = now.getHours() * 60 + now.getMinutes();
   return current >= from && current < until;
 }
+
+// -- "07:00:00"–"11:00:00" → "07:00–11:00" (for the "Available …" label) --
+export function hoursLabel(item: OpeningHours): string {
+  const short = (time: string | null) => (time ?? "").slice(0, 5);
+  return `${short(item.available_from)}–${short(item.available_until)}`;
+}
