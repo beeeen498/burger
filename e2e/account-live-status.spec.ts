@@ -139,3 +139,17 @@ test("account page: no answer for 8 s shows an error instead of a blank page", a
     page.getByRole("alert").filter({ hasText: "couldn't load your orders" }),
   ).toBeVisible({ timeout: 15_000 });
 });
+
+test("account page: while loading, the footer stays at the bottom", async ({ page }) => {
+  await fakeLogin(page);
+  // -- The orders request never answers, so the page stays in its loading state --
+  await page.route(/\/rest\/v1\/orders/, () => {});
+  await fakeRealtime(page);
+
+  await page.goto("/account");
+  const footer = page.locator("footer");
+  await expect(footer).toBeAttached({ timeout: 15_000 });
+  const viewportHeight = page.viewportSize()!.height;
+  const footerTop = await footer.evaluate((el) => el.getBoundingClientRect().top);
+  expect(footerTop).toBeGreaterThanOrEqual(viewportHeight);
+});

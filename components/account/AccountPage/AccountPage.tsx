@@ -183,8 +183,6 @@ export default function AccountPage() {
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
-  if (loading) return null;
-
   return (
     <div className={styles.accountPage}>
       {/* -- Header -- */}
@@ -192,76 +190,79 @@ export default function AccountPage() {
         <Header />
       </div>
 
-      <div className={styles.content}>
-        {/* -- User info -- */}
-        <div className={styles.userSection}>
-          <h1 className={styles.greeting}>Hey, {userName}! 👋</h1>
-          <button className={styles.logoutBtn} onClick={handleLogout}>
-            Log Out
-          </button>
-        </div>
+      {/* -- While loading: header and full-height page only, so the footer stays at the bottom -- */}
+      {!loading && (
+        <div className={styles.content}>
+          {/* -- User info -- */}
+          <div className={styles.userSection}>
+            <h1 className={styles.greeting}>Hey, {userName}! 👋</h1>
+            <button className={styles.logoutBtn} onClick={handleLogout}>
+              Log Out
+            </button>
+          </div>
 
-        {/* -- Order history -- */}
-        <div className={styles.ordersSection}>
-          <h2 className={styles.sectionTitle}>Your Orders</h2>
+          {/* -- Order history -- */}
+          <div className={styles.ordersSection}>
+            <h2 className={styles.sectionTitle}>Your Orders</h2>
 
-          {loadError ? (
-            <div className={styles.empty} role="alert">
-              <p>We couldn&apos;t load your orders. Please refresh the page.</p>
-            </div>
-          ) : orders.length === 0 ? (
-            <div className={styles.empty}>
-              <p>No orders yet — time to fix that!</p>
-              <Link href="/menu" className={styles.menuLink}>
-                Browse Menu 🍔
-              </Link>
-            </div>
-          ) : (
-            <div className={styles.ordersList}>
-              {orders.map((order) => (
-                <div key={order.id} className={styles.orderCard} data-testid="order-card">
-                  {/* -- Order header -- */}
-                  <div className={styles.orderHeader}>
-                    <div className={styles.orderInfo}>
-                      <span className={styles.orderNumber}>
-                        {order.order_number}
-                      </span>
-                      <span className={styles.orderDate}>
-                        {formatDate(order.placed_at)} at {formatTime(order.placed_at)}
+            {loadError ? (
+              <div className={styles.empty} role="alert">
+                <p>We couldn&apos;t load your orders. Please refresh the page.</p>
+              </div>
+            ) : orders.length === 0 ? (
+              <div className={styles.empty}>
+                <p>No orders yet — time to fix that!</p>
+                <Link href="/menu" className={styles.menuLink}>
+                  Browse Menu 🍔
+                </Link>
+              </div>
+            ) : (
+              <div className={styles.ordersList}>
+                {orders.map((order) => (
+                  <div key={order.id} className={styles.orderCard} data-testid="order-card">
+                    {/* -- Order header -- */}
+                    <div className={styles.orderHeader}>
+                      <div className={styles.orderInfo}>
+                        <span className={styles.orderNumber}>
+                          {order.order_number}
+                        </span>
+                        <span className={styles.orderDate}>
+                          {formatDate(order.placed_at)} at {formatTime(order.placed_at)}
+                        </span>
+                      </div>
+                      <span className={styles.statusBadge}>
+                        {STATUS_INFO[order.status]?.emoji}{" "}
+                        {STATUS_INFO[order.status]?.label}
                       </span>
                     </div>
-                    <span className={styles.statusBadge}>
-                      {STATUS_INFO[order.status]?.emoji}{" "}
-                      {STATUS_INFO[order.status]?.label}
-                    </span>
-                  </div>
 
-                  {/* -- Items -- */}
-                  <div className={styles.itemsList}>
-                    {parseItems(order.items).map(
-                      (item: { name: string; quantity: number }, i: number) => (
-                        <span key={i} className={styles.item}>
-                          {item.quantity}x {item.name}
-                        </span>
-                      )
-                    )}
-                  </div>
+                    {/* -- Items -- */}
+                    <div className={styles.itemsList}>
+                      {parseItems(order.items).map(
+                        (item: { name: string; quantity: number }, i: number) => (
+                          <span key={i} className={styles.item}>
+                            {item.quantity}x {item.name}
+                          </span>
+                        )
+                      )}
+                    </div>
 
-                  {/* -- Footer -- */}
-                  <div className={styles.orderFooter}>
-                    <span className={styles.method}>
-                      {order.method === "delivery" ? "🚗 Delivery" : "🏃 Pickup"}
-                    </span>
-                    <span className={styles.total}>
-                      ${Number(order.total).toFixed(2)}
-                    </span>
+                    {/* -- Footer -- */}
+                    <div className={styles.orderFooter}>
+                      <span className={styles.method}>
+                        {order.method === "delivery" ? "🚗 Delivery" : "🏃 Pickup"}
+                      </span>
+                      <span className={styles.total}>
+                        ${Number(order.total).toFixed(2)}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
