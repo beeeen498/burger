@@ -1,6 +1,7 @@
 "use client"
 
-import { Canvas, useThree } from "@react-three/fiber"
+import { useThree } from "@react-three/fiber"
+import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas"
 import { useGLTF } from "@react-three/drei"
 import * as THREE from "three"
 import { useMemo, useState, useEffect, useRef } from "react"
@@ -67,7 +68,7 @@ export default function SimpleModelCanvas({ modelPath, scale = 1, rotation }: Si
 
   return (
     <div className={styles.canvasWrapper}>
-      <Canvas
+      <SafeCanvas
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
         camera={{ position: [0, 0, 5], fov: 35 }}
@@ -75,7 +76,7 @@ export default function SimpleModelCanvas({ modelPath, scale = 1, rotation }: Si
         <ambientLight intensity={1.2} />
         <directionalLight position={[5, 5, 5]} intensity={2} />
         <Model modelPath={modelPath} scale={scale} rotation={rotation} />
-      </Canvas>
+      </SafeCanvas>
     </div>
   )
 }

@@ -1,7 +1,8 @@
 "use client"
 
 import { useMemo, useRef } from "react"
-import { Canvas, useFrame } from "@react-three/fiber"
+import { useFrame } from "@react-three/fiber"
+import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas"
 import { useGLTF } from "@react-three/drei"
 import * as THREE from "three"
 import styles from "./SecretBurgerCanvas.module.scss"
@@ -71,7 +72,7 @@ interface SecretBurgerCanvasProps {
 export default function SecretBurgerCanvas({ visibleMeshes }: SecretBurgerCanvasProps) {
   return (
     <div className={styles.canvas}>
-      <Canvas
+      <SafeCanvas
         camera={{ position: [0, 5.5, 250], fov: 35 }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl, scene }) => {
@@ -82,7 +83,7 @@ export default function SecretBurgerCanvas({ visibleMeshes }: SecretBurgerCanvas
         <ambientLight intensity={1.2} />
         <directionalLight position={[5, 5, 5]} intensity={1.2} />
         <SecretBurgerModel visibleMeshes={visibleMeshes} />
-      </Canvas>
+      </SafeCanvas>
     </div>
   )
 }
