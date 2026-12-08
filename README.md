@@ -83,8 +83,8 @@ This isn't a template or a tutorial follow-along. Every feature, design decision
 | ![Menu with burger of the day and category filters](docs/screenshots/menu.jpg) | ![Burger builder with a live 3D preview and nutrition facts](docs/screenshots/builder.jpg) |
 | **Secret menu** | **Checkout** |
 | ![Secret menu with 3D burgers and an access countdown](docs/screenshots/secret-menu.jpg) | ![Checkout with delivery or pickup, tip and promo code](docs/screenshots/checkout.jpg) |
-| **Order confirmation** | |
-| ![Receipt-style order confirmation](docs/screenshots/confirmation.jpg) | |
+| **Order confirmation** | **Admin dashboard** |
+| ![Receipt-style order confirmation](docs/screenshots/confirmation.jpg) | ![Admin dashboard with today's orders, revenue and orders per hour](docs/screenshots/admin-dashboard.jpg) |
 
 Screenshots are made with `pnpm screenshots:readme` (production build, recorded menu data, nothing saved to the database).
 
