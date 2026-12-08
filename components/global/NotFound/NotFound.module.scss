@@ -1,0 +1,62 @@
+// ----- 404 page (same look as the account page's empty state) -----
+
+.notFoundPage {
+  min-height: 100vh;
+  background-color: var(--white);
+}
+
+.headerWrap {
+  position: relative;
+  background: var(--pink);
+  padding: 18px 0;
+  border-bottom: var(--border);
+  z-index: 1;
+}
+
+.content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+.card {
+  text-align: center;
+  padding: 40px;
+  background-color: var(--yellow);
+  border: var(--border);
+  box-shadow: var(--box-shadow);
+
+  h1 {
+    font-family: var(--header-font);
+    font-size: clamp(3rem, 10vw, 6rem);
+    color: var(--black);
+    margin-bottom: 8px;
+  }
+
+  p {
+    font-family: var(--body-font);
+    font-size: 1rem;
+    color: var(--black);
+    margin-bottom: 24px;
+  }
+
+  .menuLink {
+    display: inline-block;
+    padding: 12px 24px;
+    font-family: var(--header-font);
+    font-size: 1rem;
+    color: var(--black);
+    background-color: var(--pink);
+    border: var(--border);
+    box-shadow: var(--box-shadow);
+    text-decoration: none;
+    transition:
+      transform 0.1s,
+      box-shadow 0.1s;
+
+    &:active {
+      transform: translate(4px, 4px);
+      box-shadow: none;
+    }
+  }
+}
