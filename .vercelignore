@@ -1,0 +1,7 @@
+# Originals of models that have a low-poly copy (public/3d-models-lowpoly): the site never
+# loads them (lib/modelPaths.ts, checked by e2e/regressions/lowpoly-models-only.spec.ts).
+# They stay in Git; leaving them out keeps every Vercel deployment ~17 MB smaller.
+public/3d-models/burger.glb
+public/3d-models/onion_rings_extra.glb
+public/3d-models/nuggets_extra.glb
+public/3d-models/waffles.glb
