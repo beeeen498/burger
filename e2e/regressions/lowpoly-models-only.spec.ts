@@ -14,6 +14,16 @@ test.skip(({ isMobile }) => isMobile, "desktop only");
 const LOWPOLY_DIR = path.join(__dirname, "..", "..", "public", "3d-models-lowpoly");
 const NOT_UPLOADED = fs.readdirSync(LOWPOLY_DIR).map((file) => `/3d-models/${file}`);
 
+// -- .vercelignore must list exactly those originals (no more, no less) --
+test(".vercelignore leaves out exactly the originals that have a low-poly copy", () => {
+  const ignored = fs
+    .readFileSync(path.join(__dirname, "..", "..", ".vercelignore"), "utf8")
+    .split("\n")
+    .filter((line) => line.startsWith("public/3d-models/"))
+    .map((line) => "/" + line.replace(/^public\//, "").trim());
+  expect(ignored.sort()).toEqual([...NOT_UPLOADED].sort());
+});
+
 const PAGES = [
   { path: "/", readyText: "Get in touch" },
   { path: "/menu", readyText: "Singles" },

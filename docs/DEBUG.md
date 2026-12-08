@@ -15,6 +15,21 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-09 — Menu page downloaded onion rings and nuggets twice
+
+- Symptom: after the low-poly change (#36), the live menu page downloaded 19.5 MB of 3D, more
+  than before: both the original and the low-poly onion rings and nuggets.
+- Error: none on screen. Found by listing the `.glb` files the live menu page downloads.
+- Cause: menu items in the database store a full path (`/3d-models/onion_rings_extra.glb`), and
+  the menu cards (`SimpleModelCanvas`) used it directly, skipping `lib/modelPaths.ts`. My check
+  before #36 only searched the code for paths, so `waffles.glb` also looked unused.
+- Fix: `resolveModelPath` sends database paths through the same choice, for both the "does it
+  exist" check and the load; waffles got their 0.05 copy. Menu page now 10.6 MB.
+  `.vercelignore` keeps the replaced originals off Vercel. Test:
+  `e2e/regressions/lowpoly-models-only.spec.ts` (failed on /menu before the fix).
+- Lesson: "unused" means checked where the site really runs, not only searched in the code.
+  Data (database rows) can point at files too: list what the live page actually downloads.
+
 ## 2026-12-08 — Sticky header showed while the main header was still on screen
 
 - Symptom: on the homepage the pink sticky header slid in as soon as I scrolled, under the
