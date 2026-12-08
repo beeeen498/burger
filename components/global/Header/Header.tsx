@@ -89,7 +89,7 @@ const Header = () => {
       {/* ── Logo ── */}
       <Link href="/" className={styles.logoLink}>
         <h2 ref={logoRef} className={styles.logo} data-text="Smash'd">
-          Smash'd
+          Smash&apos;d
         </h2>
       </Link>
 

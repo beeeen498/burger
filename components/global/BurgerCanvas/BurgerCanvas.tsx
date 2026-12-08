@@ -38,7 +38,7 @@ interface SideItemProps {
 // Inner component — loads and renders a single side item (fries, milkshake etc)
 // Must live inside <Canvas> to access the Three.js context
 function SideItem({ model, position, scale, showShadow }: SideItemProps) {
-  const { scene } = useGLTF(model) as any;
+  const { scene } = useGLTF(model);
   const clonedScene = useMemo(() => {
     const clone = scene.clone();
     clone.position.set(0, 0, 0);
@@ -126,7 +126,7 @@ function BurgerScene({
   const meshes = useRef<{ [key: string]: THREE.Mesh }>({});
 
   // Load the shared GLB model that contains all ingredient meshes
-  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH);
   const { camera } = useThree();
 
   useEffect(() => {

@@ -44,13 +44,13 @@ const Footer = () => {
     <footer className={styles.footer}>
       {/* watermark */}
       <span className={styles.watermark} aria-hidden="true">
-        SMASH'D
+        SMASH&apos;D
       </span>
 
       <div className={styles.inner}>
         {/* left — brand */}
         <div className={styles.col}>
-          <h2 className={styles.logo}>Smash'd</h2>
+          <h2 className={styles.logo}>Smash&apos;d</h2>
           <p className={styles.tagline}>Burgers since 1994</p>
           <div className={styles.socials}>
             {SOCIAL_LINKS.map(({ icon, href, label }) => {

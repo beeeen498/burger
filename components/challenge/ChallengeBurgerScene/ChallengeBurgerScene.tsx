@@ -94,7 +94,7 @@ function Cloud({ position, scale, speed, opacity, drift }: CloudProps) {
 
 // challenge burger model
 function ChallengeBurger() {
-  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH);
   const { camera } = useThree();
 
   const groupRef = useRef<THREE.Group>(null);

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party 3D decoder files copied from three.js, not our code
+    "public/draco/**",
   ]),
 ]);
 

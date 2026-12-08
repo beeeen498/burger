@@ -19,7 +19,7 @@ interface SimpleModelCanvasProps {
 // models of any size (small sauces, large sides) show up correctly without
 // per-model tweaking.
 function Model({ modelPath, scale = 1, rotation = [0, 0, 0] }: SimpleModelCanvasProps) {
-  const { scene } = useGLTF(modelPath) as any
+  const { scene } = useGLTF(modelPath)
   const clonedScene = useMemo(() => scene.clone(), [scene])
   const groupRef = useRef<THREE.Group>(null)
   const { camera } = useThree()

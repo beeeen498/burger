@@ -80,7 +80,7 @@ export default function AdminLayout({
       {/* ----- Sidebar ----- */}
       <aside className={styles.sidebar}>
         {/* -- Brand -- */}
-        <h2 className={styles.brand}>Smash'd 🍔</h2>
+        <h2 className={styles.brand}>Smash&apos;d 🍔</h2>
         <p className={styles.brandSub}>Admin Panel</p>
 
         {/* -- Nav Links -- */}
