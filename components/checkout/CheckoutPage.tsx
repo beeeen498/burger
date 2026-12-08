@@ -533,63 +533,65 @@ const CheckoutPage = () => {
                     </div>
 
                     {/* ── Card form ── */}
-                    {/* ── Card number + brand detection ── */}
-                    <div className={styles.fieldGroup}>
-                      <div className={styles.cardNumberRow}>
-                        <input
-                          className={styles.input}
-                          type="text"
-                          placeholder="Card Number"
-                          value={cardNumber}
-                          onChange={(e) => {
-                            setCardNumber(formatCardNumber(e.target.value));
-                            setErrors((prev) => ({ ...prev, card: "" }));
-                          }}
-                        />
-                        {getCardBrand(cardNumber) && (
-                          <span className={styles.cardBrand}>
-                            {getCardBrand(cardNumber)}
-                          </span>
+                    <div className={styles.cardForm}>
+                      {/* ── Card number + brand detection ── */}
+                      <div className={styles.fieldGroup}>
+                        <div className={styles.cardNumberRow}>
+                          <input
+                            className={styles.input}
+                            type="text"
+                            placeholder="Card Number"
+                            value={cardNumber}
+                            onChange={(e) => {
+                              setCardNumber(formatCardNumber(e.target.value));
+                              setErrors((prev) => ({ ...prev, card: "" }));
+                            }}
+                          />
+                          {getCardBrand(cardNumber) && (
+                            <span className={styles.cardBrand}>
+                              {getCardBrand(cardNumber)}
+                            </span>
+                          )}
+                        </div>
+                        {errors.card && (
+                          <span className={styles.error}>{errors.card}</span>
                         )}
                       </div>
-                      {errors.card && (
-                        <span className={styles.error}>{errors.card}</span>
-                      )}
-                    </div>
 
-                    {/* ── Expiry + CVV side by side ── */}
-                    <div className={styles.cardDetails}>
-                      <div className={styles.fieldGroup}>
-                        <input
-                          className={styles.input}
-                          type="text"
-                          placeholder="MM/YY"
-                          value={expiry}
-                          onChange={(e) => {
-                            setExpiry(formatExpiry(e.target.value));
-                            setErrors((prev) => ({ ...prev, expiry: "" }));
-                          }}
-                        />
-                        {errors.expiry && (
-                          <span className={styles.error}>{errors.expiry}</span>
-                        )}
-                      </div>
-                      <div className={styles.fieldGroup}>
-                        <input
-                          className={styles.input}
-                          type="text"
-                          placeholder="CVV"
-                          value={cvv}
-                          onChange={(e) => {
-                            setCvv(
-                              e.target.value.replace(/\D/g, "").slice(0, 3),
-                            );
-                            setErrors((prev) => ({ ...prev, cvv: "" }));
-                          }}
-                        />
-                        {errors.cvv && (
-                          <span className={styles.error}>{errors.cvv}</span>
-                        )}
+                      {/* ── Expiry + CVV side by side ── */}
+                      <div className={styles.cardDetails}>
+                        <div className={styles.fieldGroup}>
+                          <input
+                            className={styles.input}
+                            type="text"
+                            placeholder="MM/YY"
+                            value={expiry}
+                            onChange={(e) => {
+                              setExpiry(formatExpiry(e.target.value));
+                              setErrors((prev) => ({ ...prev, expiry: "" }));
+                            }}
+                          />
+                          {errors.expiry && (
+                            <span className={styles.error}>{errors.expiry}</span>
+                          )}
+                        </div>
+                        <div className={styles.fieldGroup}>
+                          <input
+                            className={styles.input}
+                            type="text"
+                            placeholder="CVV"
+                            value={cvv}
+                            onChange={(e) => {
+                              setCvv(
+                                e.target.value.replace(/\D/g, "").slice(0, 3),
+                              );
+                              setErrors((prev) => ({ ...prev, cvv: "" }));
+                            }}
+                          />
+                          {errors.cvv && (
+                            <span className={styles.error}>{errors.cvv}</span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
