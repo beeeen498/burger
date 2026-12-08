@@ -12,7 +12,7 @@ import DevShortcut from "@/components/global/DevShortcut/DevShortcut";
 import "./globals.scss";
 
 export const metadata: Metadata = {
-  title: "Burgers",
+  title: "Smash'd",
   description: "Burgers restaurant",
 };
 
