@@ -17,7 +17,7 @@ import useMainHeaderStore from "@/lib/useMainHeaderStore";
 const StickyHeader = () => {
   // -- Shown only once the page's own header has left the screen --
   const visible = useMainHeaderStore((s) => !s.inView);
-  const animated = useMainHeaderStore((s) => s.animate);
+  const animate = useMainHeaderStore((s) => s.animate);
   const logoRef = useRef<HTMLHeadingElement>(null);
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,8 +91,9 @@ const StickyHeader = () => {
       className={`
       ${styles.stickyHeader} 
       ${visible ? styles.visible : ""} 
-      ${animated ? styles.animated : ""}
+      ${animate ? styles.animated : ""}
     `}
+      data-testid="sticky-header"
     >
       <div className={styles.headerContent}>
         {/* ── Logo ── */}

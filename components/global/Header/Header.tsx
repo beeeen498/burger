@@ -67,17 +67,12 @@ const Header = () => {
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
-    const { report } = useMainHeaderStore.getState();
-    let firstReport = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      report(entry.isIntersecting, !firstReport);
-      firstReport = false;
-    });
+    const { reportInView, reset } = useMainHeaderStore.getState();
+    const observer = new IntersectionObserver(([entry]) => reportInView(entry.isIntersecting));
     observer.observe(el);
     return () => {
       observer.disconnect();
-      // -- Leaving the page: hide the sticky header until the next page's header reports --
-      report(true, false);
+      reset();
     };
   }, []);
 
@@ -90,7 +85,7 @@ const Header = () => {
   }, [menuOpen]);
 
   return (
-    <header className={styles.header} ref={headerRef}>
+    <header className={styles.header} ref={headerRef} data-testid="main-header">
       {/* ── Logo ── */}
       <Link href="/" className={styles.logoLink}>
         <h2 ref={logoRef} className={styles.logo} data-text="Smash'd">
