@@ -15,6 +15,75 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-08 — Sticky header showed while the main header was still on screen
+
+- Symptom: on the homepage the pink sticky header slid in as soon as I scrolled, under the
+  main header that was still visible. On /menu it came late instead.
+- Error: test `sticky header on / ...`: "scrolled 100px, main header visible: true".
+- Cause: the sticky header used a fixed rule (`scrollY > 99`), but the main header sits at a
+  different height on each page (lower on the homepage). Also the homepage rendered a second
+  `<StickyHeader />` on top of the layout's one.
+- Fix: the main Header reports with an IntersectionObserver whether it's on screen
+  (`lib/useMainHeaderStore.ts`); the sticky header shows only when it's gone. Duplicate removed.
+  New 404 page with the main header, so pages without one still have navigation. PR #30.
+- Lesson: watch the thing itself (is the header visible?) instead of guessing with a number.
+  A test that waits a fixed time can pass on a moment in between: wait until things stop moving.
+
+## 2026-12-08 — Account page: no live status, blank moment, footer jumped up
+
+- Symptom: an order's status on /account only changed after a refresh. While loading, the
+  page was empty and the footer jumped to the top.
+- Error: none. Tests: "status updates without a refresh" and "footer stays at the bottom" (footer top 0).
+- Cause: the page loaded orders once and never listened. While loading it returned `null`.
+  A failed request showed "No orders yet".
+- Fix: Supabase Realtime for the user's own orders (unique channel name per visit, reload once
+  listening, only known statuses), 8 s limit, error message, page frame kept while loading. PR #29.
+- Lesson: realtime-js reuses a channel with the same name; a quick leave-and-return then breaks
+  it. Add `Date.now()` to the name, as the order tracker does.
+
+## 2026-12-08 — Auto-merge merged without waiting for CI
+
+- Symptom: `gh pr merge --auto` on #26 merged at once, before CI ran on the updated branch.
+- Error: later, on #27: "Auto merge is not allowed for this repository".
+- Cause: main had no branch protection, so there were no required checks to wait for.
+- Fix: branch protection on main (required check `check`, branch must be up to date) and
+  auto-merge allowed in the repo settings.
+- Lesson: before trusting auto-merge, check the PR says "BLOCKED" (waiting) and not merged.
+
+## 2026-12-06 — A guest's order tracker never moved (#38)
+
+- Symptom: after a guest order, the tracker on /order-confirmation stayed on "Received".
+- Error: none shown; the live update never arrived.
+- Cause: guests can't read the `orders` table (row-level security), so Realtime sent them nothing.
+- Fix: `get_order_status(order_id)` in the database returns only the status of one known order;
+  the tracker asks it every 15 s. SQL in `supabase/policies/2026-12-06-guest-order-status.sql`. PR #27.
+- Lesson: Realtime follows the same read rules as normal requests. Test as a guest too.
+
+## 2026-12-06 — The loading screen could stay forever (#3)
+
+- Symptom: if the menu request never answered, the loading screen never went away.
+- Error: test `03-menu-loading-limit`: loading screen still visible.
+- Cause: no time limit on the menu request or on the loading screen.
+- Fix: the menu request gives up after 8 s with "Try again"; the loading screen hides after
+  8 s at most. A redirect in the first 1.5 s is no longer missed. PR #26.
+- Lesson: never let the page wait on an outside service without a time limit.
+
+## 2026-12-06 — A failed 3D model blanked the page (#2, #29)
+
+- Symptom: a 3D model that failed to load broke the whole page, not only its box.
+- Error: test `02-29-3d-fallback`: page content missing.
+- Cause: only the homepage hero had an error boundary around its 3D canvas.
+- Fix: all 6 canvases use `SafeCanvas`, which shows 🍔 "Burger failed to load" in the box. PR #25.
+- Lesson: anything that can fail on its own (3D, outside scripts) gets its own error boundary.
+
+## 2026-12-06 — New admin items didn't show on the menu (#18)
+
+- Symptom: items added in the admin never appeared on the menu.
+- Error: none.
+- Cause: the admin offered categories (burgers, specials, sides) that the menu doesn't show.
+- Fix: one shared list in `lib/menuCategories.ts` used by the menu, admin and menu card. PR #24.
+- Lesson: one list in one place; two copies drift apart.
+
 ## 2026-12-06 — Any logged-in customer could act as admin (#37)
 
 - Symptom: found while reading the database rules for #36: customers could change orders,
