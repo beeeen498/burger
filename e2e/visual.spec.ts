@@ -9,9 +9,11 @@ import {
 } from "./helpers";
 
 // ----- "Before" screenshots of the main pages -----
-// Compared pixel by pixel on every run. If a change is intended, update with:
-//   pnpm test:e2e --update-snapshots
-// and look at the new images before committing them.
+// Compared pixel by pixel on every CI run. The approved pictures are made on Linux (CI),
+// so on a Mac these tests are skipped (fonts are drawn differently there).
+// Changed the look on purpose? GitHub → Actions → CI → "Run workflow" with
+// "Make new screenshots", download them, look, then commit them (see README "Testing").
+test.skip(process.platform !== "linux", "approved screenshots are made on Linux: they run in CI");
 
 // readyText: visible only once the page content is really shown
 // fullPage: false for one-screen layouts (100vh): full-page capture stretches the window and breaks them
