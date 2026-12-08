@@ -79,6 +79,7 @@ export default function AdminMenu() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set only after the answers arrive (await)
     fetchData();
   }, []);
 

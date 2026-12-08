@@ -4,7 +4,7 @@
 // Slide-in panel for adding or editing a menu item.
 // Includes meal toggle with side item selection.
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { BurgerIngredients } from "@/lib/burgerUtils";
@@ -71,26 +71,28 @@ interface MenuDrawerProps {
   onSaved: () => void;
 }
 
+function isMealItem(item: MenuItemData | null): boolean {
+  return !!(item?.side_items && item.side_items.length > 0);
+}
+
 export default function MenuDrawer({
   isOpen,
   onClose,
   editItem,
   onSaved,
 }: MenuDrawerProps) {
-  const [item, setItem] = useState<MenuItemData>(EMPTY_ITEM);
+  const [item, setItem] = useState<MenuItemData>(editItem ?? EMPTY_ITEM);
   const [saving, setSaving] = useState(false);
-  const [isMeal, setIsMeal] = useState(false);
+  const [isMeal, setIsMeal] = useState(isMealItem(editItem));
 
-  // -- Populate form when editing or reset when adding --
-  useEffect(() => {
-    if (editItem) {
-      setItem(editItem);
-      setIsMeal(!!(editItem.side_items && editItem.side_items.length > 0));
-    } else {
-      setItem(EMPTY_ITEM);
-      setIsMeal(false);
-    }
-  }, [editItem, isOpen]);
+  // -- Populate form when editing or reset when adding (each time the drawer opens) --
+  // Done while drawing (React's pattern for "state follows a prop"), not in an effect.
+  const [formFor, setFormFor] = useState({ editItem, isOpen });
+  if (formFor.editItem !== editItem || formFor.isOpen !== isOpen) {
+    setFormFor({ editItem, isOpen });
+    setItem(editItem ?? EMPTY_ITEM);
+    setIsMeal(isMealItem(editItem));
+  }
 
   // -- Auto-generate slug from name --
   const updateName = (name: string) => {

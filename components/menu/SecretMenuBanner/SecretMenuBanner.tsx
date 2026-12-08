@@ -1,31 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { isSecretMenuActive } from "@/lib/secretMenuUtils";
+import { useSecretMenuActive } from "@/lib/useSecretMenuActive";
 import Link from "next/link";
 import styles from "./SecretMenuBanner.module.scss";
 
 export default function SecretMenuBanner() {
-  const [show, setShow] = useState(false);
-  const pathname = usePathname();
-
-  // ── Check if secret menu is unlocked, re-check on navigation ──
-  useEffect(() => {
-    setShow(isSecretMenuActive());
-
-    const handleExpired = () => setShow(false);
-    window.addEventListener("secretMenuExpired", handleExpired);
-
-    const interval = setInterval(() => {
-      if (!isSecretMenuActive()) setShow(false);
-    }, 3000);
-
-    return () => {
-      window.removeEventListener("secretMenuExpired", handleExpired);
-      clearInterval(interval);
-    };
-  }, [pathname]);
+  const show = useSecretMenuActive();
 
   if (!show) return null;
 
