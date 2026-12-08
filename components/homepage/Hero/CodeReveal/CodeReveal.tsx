@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { FaRegClipboard } from "react-icons/fa";
 import styles from "./CodeReveal.module.scss";
@@ -26,9 +26,20 @@ interface CodeRevealProps {
   show: boolean;
 }
 
+// ── Random ransom-note look for each letter (picked once, when the code arrives) ──
+function randomLetterStyles(code: string) {
+  return code.split("").map(() => ({
+    fontFamily: RANSOM_FONTS[Math.floor(Math.random() * RANSOM_FONTS.length)],
+    fontSize: `${Math.random() * 12 + 20}px`,
+    transform: `rotate(${Math.random() * 16 - 8}deg)`,
+    backgroundColor: RANSOM_COLORS[Math.floor(Math.random() * RANSOM_COLORS.length)],
+  }));
+}
+
 export default function CodeReveal({ show }: CodeRevealProps) {
   const [copied, setCopied] = useState(false);
   const [secretCode, setSecretCode] = useState<string | null>(null);
+  const [letterStyles, setLetterStyles] = useState<ReturnType<typeof randomLetterStyles>>([]);
 
   // -- Fetch secret password from Supabase --
   useEffect(() => {
@@ -38,22 +49,12 @@ export default function CodeReveal({ show }: CodeRevealProps) {
         .select("secret_menu_password")
         .single();
 
-      setSecretCode(data?.secret_menu_password ?? null);
+      const code = data?.secret_menu_password ?? null;
+      setSecretCode(code);
+      setLetterStyles(code ? randomLetterStyles(code) : []);
     }
     fetchCode();
   }, []);
-
-  // ── Generate random styles once per letter ──────────
-  const letterStyles = useMemo(() => {
-    if (!secretCode) return [];
-    return secretCode.split("").map(() => ({
-      fontFamily: RANSOM_FONTS[Math.floor(Math.random() * RANSOM_FONTS.length)],
-      fontSize: `${Math.random() * 12 + 20}px`,
-      transform: `rotate(${Math.random() * 16 - 8}deg)`,
-      backgroundColor:
-        RANSOM_COLORS[Math.floor(Math.random() * RANSOM_COLORS.length)],
-    }));
-  }, [secretCode]);
 
   // ── Copy to clipboard ──────────────────────────────
   const handleCopy = () => {

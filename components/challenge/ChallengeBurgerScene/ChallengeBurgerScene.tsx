@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas";
 import * as THREE from "three";
@@ -29,7 +29,8 @@ interface CloudProps {
 // creating the clouds
 function Cloud({ position, scale, speed, opacity, drift }: CloudProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const offset = useRef(Math.random() * 100);
+  const [startOffset] = useState(() => Math.random() * 100); // picked once per cloud
+  const offset = useRef(startOffset);
 
   const material =
     CLOUD_MATERIAL_TYPE === "toon"
@@ -95,7 +96,8 @@ function Cloud({ position, scale, speed, opacity, drift }: CloudProps) {
 // challenge burger model
 function ChallengeBurger() {
   const { scene } = useGLTF(BURGER_MODEL_PATH);
-  const { camera } = useThree();
+  // The camera is read inside effects through get(): changing a value a hook returned breaks React's rules
+  const getThree = useThree((state) => state.get);
 
   const groupRef = useRef<THREE.Group>(null);
   const meshes = useRef<{ [key: string]: THREE.Mesh }>({});
@@ -113,6 +115,7 @@ function ChallengeBurger() {
   // stack layers and position camera
   useEffect(() => {
     if (!groupRef.current) return;
+    const camera = getThree().camera;
 
     stackBurgerLayers(groupRef.current, meshes.current, LAYER_SEQUENCE);
 
@@ -123,7 +126,7 @@ function ChallengeBurger() {
     (camera as THREE.PerspectiveCamera).fov = 40;
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
     camera.lookAt(0, 45, 0);
-  }, [scene, camera]);
+  }, [scene, getThree]);
 
   // wobble the whole burger like a tower in wind
   useFrame((_, delta) => {

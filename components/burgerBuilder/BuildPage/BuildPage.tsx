@@ -196,6 +196,7 @@ const BuildPage = () => {
     navigator.vibrate?.(50);
 
     addItem({
+      // eslint-disable-next-line react-hooks/purity -- runs on click, not while drawing
       id: `custom-burger-${Date.now()}`,
       name: burgerName.trim() || "Custom Burger",
       price: price,
