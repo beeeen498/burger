@@ -49,7 +49,7 @@ async function fakeLogin(page: Page) {
 // -- Fake Realtime server: accepts channel joins and can send an order update --
 // Messages are JSON arrays: [join_ref, ref, topic, event, payload] (realtime-js protocol 2.0.0).
 async function fakeRealtime(page: Page) {
-  const joined: { ws: WebSocketRoute; topic: string }[] = [];
+  const joined: { ws: WebSocketRoute; topic: string; filters: string[] }[] = [];
   await page.routeWebSocket(/supabase\.co\/realtime\//, (ws) => {
     ws.onMessage((raw) => {
       const [joinRef, ref, topic, event, payload] = JSON.parse(String(raw));
@@ -59,7 +59,7 @@ async function fakeRealtime(page: Page) {
           (filter: object, i: number) => ({ ...filter, id: i + 1 }),
         );
         ws.send(JSON.stringify([joinRef, ref, topic, "phx_reply", { status: "ok", response: { postgres_changes: listeners } }]));
-        joined.push({ ws, topic });
+        joined.push({ ws, topic, filters: listeners.map((l: { filter?: string }) => l.filter) });
       } else {
         ws.send(JSON.stringify([joinRef, ref, topic, "phx_reply", { status: "ok", response: {} }]));
       }
@@ -91,7 +91,11 @@ async function fakeRealtime(page: Page) {
 
 test("account page: an order's status updates without a refresh", async ({ page }) => {
   await fakeLogin(page);
-  await page.route(/\/rest\/v1\/orders/, (route) => route.fulfill({ json: [ORDER] }));
+  // -- Like the real database: the orders list always has the latest status --
+  let currentStatus = ORDER.status;
+  await page.route(/\/rest\/v1\/orders/, (route) =>
+    route.fulfill({ json: [{ ...ORDER, status: currentStatus }] }),
+  );
   const realtime = await fakeRealtime(page);
 
   await page.goto("/account");
@@ -100,6 +104,9 @@ test("account page: an order's status updates without a refresh", async ({ page 
 
   // -- The page is listening, then the admin moves the order on --
   await expect.poll(() => realtime.joined.length, { timeout: 10_000 }).toBeGreaterThan(0);
+  // -- Only this customer's orders are listened to --
+  expect(realtime.joined[0].filters).toEqual([`user_id=eq.${USER.id}`]);
+  currentStatus = "preparing";
   realtime.sendStatus("preparing");
 
   await expect(card.getByText("Preparing")).toBeVisible();
@@ -118,4 +125,17 @@ test("account page: a failed orders request shows an error, not 'No orders yet'"
     page.getByRole("alert").filter({ hasText: "couldn't load your orders" }),
   ).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("No orders yet")).toHaveCount(0);
+});
+
+test("account page: no answer for 8 s shows an error instead of a blank page", async ({ page }) => {
+  await fakeLogin(page);
+  // -- The orders request never answers --
+  await page.route(/\/rest\/v1\/orders/, () => {});
+  await fakeRealtime(page);
+
+  await page.goto("/account");
+  await page.clock.fastForward(9000);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "couldn't load your orders" }),
+  ).toBeVisible({ timeout: 15_000 });
 });
