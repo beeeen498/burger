@@ -371,11 +371,13 @@ A hidden story across several pages. All progress is stored in localStorage.
 
 ### 11.2 Account page (`/account`)
 - **What:** "Hi, name", order history (number, date, status, items, method, total), Log Out. Not logged in → `/account/login`.
+  Status updates live (Supabase Realtime, only this user's orders). Orders not loaded (error, or no answer in 8 s) → error message.
 - **Files:** `components/account/AccountPage/`
-- **Data:** `orders` where `user_id` = current user
+- **Data:** `orders` where `user_id` = current user; Realtime `UPDATE` on `orders` filtered by `user_id`
 - **Check:**
   - [ ] Logged in, place an order → it appears here
-- **Auto:** ⬜
+  - [ ] Admin moves the order on → the status here changes without a refresh
+- **Auto:** 🟨 `e2e/account-live-status.spec.ts` (live status, error, 8 s limit; login and Realtime faked)
 
 ---
 
