@@ -59,6 +59,7 @@ const CATEGORIES = MENU_CATEGORIES;
 // ── Categories that use the small card layout ──
 const SMALL_CARD_CATEGORIES = ["extras", "sauces", "desserts"];
 
+// ── Check if an item is available at the current time ──
 function isItemAvailableNow(item: MenuItem): boolean {
   if (!item.available_from || !item.available_until) return true;
 
@@ -135,10 +136,6 @@ export default function MenuPage() {
 
     fetchMenuItems();
   }, []);
-
-  // ── Check if an item is available at the current time ──
-
-
 
   // ---------- page is ready only once BOTH fetches are done ----------
   useEffect(() => {
