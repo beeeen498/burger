@@ -8,6 +8,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  # -- "Run workflow" button (Actions tab): makes new approved screenshots on Linux --
+  workflow_dispatch:
+    inputs:
+      update_screenshots:
+        description: "Make new screenshots (download them from the run page, look, then commit)"
+        type: boolean
+        default: false
 
 # -- A newer push to the same branch cancels the older, still-running check --
 concurrency:
@@ -19,8 +26,9 @@ permissions:
 
 jobs:
   check:
-    # -- macOS: the approved screenshots were made on a Mac (fonts are drawn differently on Linux) --
-    runs-on: macos-latest
+    # -- Linux: free machines are almost always available. The approved screenshots in
+    #    e2e/__screenshots__ are made here too (fonts look slightly different on a Mac) --
+    runs-on: ubuntu-latest
     timeout-minutes: 30
 
     env:
@@ -51,10 +59,24 @@ jobs:
         run: pnpm build
 
       - name: Install test browser
-        run: pnpm exec playwright install chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Tests
+        if: ${{ !inputs.update_screenshots }}
         run: pnpm test:e2e
+
+      # -- Only with the "Run workflow" button: new screenshots instead of comparing --
+      - name: Make new screenshots
+        if: ${{ inputs.update_screenshots }}
+        run: pnpm exec playwright test e2e/visual.spec.ts --update-snapshots=all
+
+      - name: Upload new screenshots
+        if: ${{ inputs.update_screenshots }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: e2e/__screenshots__/
+          retention-days: 7
 
       # -- On failure: download the report (difference pictures, traces) from the run page --
       - name: Upload test report
@@ -62,5 +84,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
-          path: playwright-report/
+          # test-results/ holds the new pictures (*-actual.png) of failed screenshot tests
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7

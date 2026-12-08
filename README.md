@@ -180,8 +180,13 @@ pnpm exec playwright show-report
 **Screenshot tests** (`e2e/visual.spec.ts`) compare 6 pages, at desktop and phone size,
 with approved pictures in `e2e/__screenshots__/`. A difference fails the test.
 
-- Changed the look **on purpose**? Update the pictures, then look at them before committing:
-  `pnpm test:e2e --update-snapshots`
+- They run **in CI only** (Linux). The approved pictures are made there, and a Mac draws fonts
+  slightly differently, so on a Mac they are skipped.
+- Changed the look **on purpose**? On GitHub: Actions → CI → **Run workflow**, pick the branch,
+  tick "Make new screenshots". Download the `screenshots` file from the run page, look at the
+  pictures, then copy them into `e2e/__screenshots__/` and commit.
+- A failed CI run has a `playwright-report` download: the report plus `test-results/` with the
+  new pictures (`*-actual.png`).
 - 3D canvases are covered with pink boxes (they move); background shapes and the logo
   glitch are hidden (`e2e/screenshot.css`). Check those by eye.
 
