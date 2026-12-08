@@ -3,6 +3,9 @@
 A full-stack burger restaurant web app built as a portfolio project. Features real-time 3D burger building, a live admin dashboard, customer auth, a multi-step checkout flow, and a hidden secret menu with its own discovery storyline.
 
 > **Live demo:** [smashd-beta.vercel.app](https://smashd-beta.vercel.app)
+
+![Smash'd homepage: a 3D burger in a retro TV frame](docs/screenshots/hero.jpg)
+
 ---
 
 ## What Makes This Different
@@ -75,18 +78,15 @@ This isn't a template or a tutorial follow-along. Every feature, design decision
 
 ## Screenshots
 
-<!-- Add your own screenshots here -->
+| Menu | Burger builder |
+|------|----------------|
+| ![Menu with burger of the day and category filters](docs/screenshots/menu.jpg) | ![Burger builder with a live 3D preview and nutrition facts](docs/screenshots/builder.jpg) |
+| **Secret menu** | **Checkout** |
+| ![Secret menu with 3D burgers and an access countdown](docs/screenshots/secret-menu.jpg) | ![Checkout with delivery or pickup, tip and promo code](docs/screenshots/checkout.jpg) |
+| **Order confirmation** | |
+| ![Receipt-style order confirmation](docs/screenshots/confirmation.jpg) | |
 
-| Feature | Screenshot |
-|---------|------------|
-| Homepage Hero | `./docs/hero.png` |
-| Menu Page | `./docs/menu.png` |
-| Burger Builder | `./docs/builder.png` |
-| Secret Menu | `./docs/secret-menu.png` |
-| Admin Dashboard | `./docs/admin.png` |
-| Admin Orders | `./docs/admin-orders.png` |
-| Checkout | `./docs/checkout.png` |
-| Order Confirmation | `./docs/confirmation.png` |
+Screenshots are made with `pnpm screenshots:readme` (production build, recorded menu data, nothing saved to the database).
 
 ---
 
