@@ -113,7 +113,7 @@ Use this file to:
 ### 2.1 Hero
 - **What:** big 3D burger (floats and spins), CRT overlay, scrolling ingredient marquee, scroll-down arrow (hides after scrolling). Size adapts below 1200 px and 850 px. Wrapped in an error boundary ("Burger failed to load").
 - **Files:** `components/homepage/Hero/`
-- **Data:** `/3d-models/burger.glb` (extra meshes like donut and waffle buns are hidden)
+- **Data:** `/3d-models-lowpoly/burger.glb` (extra meshes like donut and waffle buns are hidden)
 - **Check:**
   - [ ] Burger appears, floats, spins
   - [ ] Marquee scrolls
@@ -468,7 +468,9 @@ Known issues for the whole section: any logged-in user gets in (#4); saves show 
 | ChallengeBurgerScene | `burger.glb` | ✗ (#2) |
 | SecretBurgerCanvas | `burger.glb` | ✗ (#2) |
 
-All burgers (any bun, patty, topping) are meshes inside one file, `public/3d-models/burger.glb`.
+All burgers (any bun, patty, topping) are meshes inside one file. The site loads the simplified copy
+`public/3d-models-lowpoly/burger.glb`; the original stays in `public/3d-models/` (see ADR 0002).
+`lib/modelPaths.ts` decides which folder each model loads from.
 Mesh names matter: renaming one in Blender breaks the stacking in `lib/burgerUtils.ts`.
 
 ### Timings worth knowing (for tests)

@@ -5,11 +5,12 @@ import { useFrame } from "@react-three/fiber"
 import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas"
 import { useGLTF } from "@react-three/drei"
 import * as THREE from "three"
+import { BURGER_MODEL_PATH } from "@/lib/modelPaths"
 import styles from "./SecretBurgerCanvas.module.scss"
 
 // ── Inner component — must be inside Canvas ───────────
 function SecretBurgerModel({ visibleMeshes }: { visibleMeshes: string[] }) {
-  const { scene } = useGLTF("/3d-models/burger.glb") as any
+  const { scene } = useGLTF(BURGER_MODEL_PATH) as any
   const floatRef = useRef<THREE.Group>(null)
   const spinRef = useRef<THREE.Group>(null)
   const clock = useRef(0)
@@ -88,4 +89,4 @@ export default function SecretBurgerCanvas({ visibleMeshes }: SecretBurgerCanvas
   )
 }
 
-useGLTF.preload("/3d-models/burger.glb")
+useGLTF.preload(BURGER_MODEL_PATH)

@@ -10,6 +10,7 @@ import {
   buildBurgerSequence,
   BurgerIngredients,
 } from "@/lib/burgerUtils";
+import { BURGER_MODEL_PATH, modelPath } from "@/lib/modelPaths";
 import styles from "./BurgerCanvas.module.scss";
 
 // Props accepted by both the outer and inner components
@@ -125,7 +126,7 @@ function BurgerScene({
   const meshes = useRef<{ [key: string]: THREE.Mesh }>({});
 
   // Load the shared GLB model that contains all ingredient meshes
-  const { scene } = useGLTF("/3d-models/burger.glb") as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
   const { camera } = useThree();
 
   useEffect(() => {
@@ -266,7 +267,7 @@ export default function BurgerCanvas({
           return (
             <SideItem
               key={item}
-              model={`/3d-models/${item}.glb`}
+              model={modelPath(item)}
               position={config.position}
               scale={config.scale}
               showShadow={config.showShadow}
@@ -279,10 +280,10 @@ export default function BurgerCanvas({
 }
 
 // Preload the GLB so it's ready before the component mounts
-useGLTF.preload("/3d-models/burger.glb");
-useGLTF.preload("/3d-models/french_fries.glb");
-useGLTF.preload("/3d-models/onion_rings_extra.glb");
-useGLTF.preload("/3d-models/nuggets_extra.glb");
-useGLTF.preload("/3d-models/vanilla_milkshake.glb");
-useGLTF.preload("/3d-models/strawberry_milkshake.glb");
-useGLTF.preload("/3d-models/chocolate_milkshake.glb");
+useGLTF.preload(BURGER_MODEL_PATH);
+useGLTF.preload(modelPath("french_fries"));
+useGLTF.preload(modelPath("onion_rings_extra"));
+useGLTF.preload(modelPath("nuggets_extra"));
+useGLTF.preload(modelPath("vanilla_milkshake"));
+useGLTF.preload(modelPath("strawberry_milkshake"));
+useGLTF.preload(modelPath("chocolate_milkshake"));

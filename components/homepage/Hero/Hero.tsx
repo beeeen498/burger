@@ -8,6 +8,7 @@ import { FaChevronDown } from "react-icons/fa";
 import * as THREE from "three";
 import Header from "@/components/global/Header/Header";
 import CodeReveal from "./CodeReveal/CodeReveal";
+import { BURGER_MODEL_PATH } from "@/lib/modelPaths";
 import styles from "./Hero.module.scss";
 
 // ── localStorage key ──────────────────────────────────
@@ -29,7 +30,7 @@ const marqueeText = base.map((_, i) =>
 
 // ── Burger model with click escalation ────────────────
 function BurgerModel({ clickCount }: { clickCount: number }) {
-  const { scene } = useGLTF("/3d-models/burger.glb") as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
   const floatRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Group>(null);
   const clock = useRef(0);
@@ -309,4 +310,4 @@ export default function Hero() {
   );
 }
 
-useGLTF.preload("/3d-models/burger.glb"); // the model this component actually uses
+useGLTF.preload(BURGER_MODEL_PATH); // the model this component actually uses
