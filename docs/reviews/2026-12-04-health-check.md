@@ -10,18 +10,17 @@ Items 29–38 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**16 of 38 done** (1, 7, 9, 11, 12, 13, 19, 21, 30, 31, 32, 33, 34, 35, 36, 37). **22 open:**
+**23 of 38 done** (1, 2, 3, 4, 5, 7, 9, 11, 12, 13, 18, 19, 21, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38). **15 open:**
 
 - 🔴 **Visitors notice these: fix first**
-  2 + 29 one 3D model blanks the page · 3 endless loading screen ·
-  18 admin's new items never show · 38 guest order tracker
+  none left
 - 🧹 **Housekeeping: mostly small**
-  5 security updates · 6 lint errors · 10 function order ·
+  6 lint errors · 10 function order ·
   14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
   27 3D memory leak · 28 debug leftovers
 - 🤔 **Need a decision first**
   22 cart merges versions ⚠️ · 23 small card tilt ⚠️ · 25 texts vs code · 26 unused admin fields ·
-  8 shrink 3D models (risky) · 4, 15, 24: "real shop" safety, maybe skip (permanent demo)
+  8 shrink 3D models (risky) · 15, 24: "real shop" safety, maybe skip (permanent demo)
 
 Keep this list in step with the ✅ marks below when an item is closed.
 
@@ -51,7 +50,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - **Lint:** 4× `react-hooks/rules-of-hooks`
 - **Fix:** move the `/admin` check below all hooks (just before `return (`).
 
-### 2. One failed 3D model blanks the whole page ⬜
+### 2. One failed 3D model blanks the whole page ✅ (2026-12-08, PR #25)
 - **Where:** the 6 `<Canvas>` components: Hero, BurgerCanvas, BurgerChallengeTeaser,
   ChallengeBurgerScene, SecretBurgerCanvas, SimpleModelCanvas
 - **What:** only Hero is wrapped in `BurgerErrorBoundary`. There is no `app/error.tsx`
@@ -61,7 +60,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - **Fix:** move `BurgerErrorBoundary` to `components/global/` and wrap every Canvas
   in it. Add `app/error.tsx` as the last line of defence.
 
-### 3. Menu page can get stuck on the loading screen ⬜
+### 3. Menu page can get stuck on the loading screen ✅ (2026-12-08, PR #26)
 - **Where:** `components/menu/MenuPage/MenuPage.tsx:108` and `:147`, `components/global/LoadingScreen/LoadingScreen.tsx`
 - **What:** the loader only hides when `isPageReady` becomes true, which happens only
   after the Supabase requests finish. Nothing gives up after a set time.
@@ -77,7 +76,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - **Proof when fixed:** turn the `test.fixme` "secret menu: no entry without unlocking" in
   `e2e/flows.spec.ts` back into a normal test; it must pass on CI.
 
-### 4. Any logged-in customer can open `/admin` ⬜
+### 4. Any logged-in customer can open `/admin` ✅ (2026-12-06, PR #21, same as #37)
 - **Where:** `proxy.ts:35`
 - **What:** the proxy only checks that *a* user is logged in, not that the user is an admin.
   Customer signup exists, so every customer passes.
@@ -88,7 +87,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 
 ## 🟡 Should fix
 
-### 5. Security updates ⬜
+### 5. Security updates ✅ (2026-12-06, PR #23; `pnpm audit --prod` clean on 2026-12-08)
 - `npm audit` reports 2 critical and 6 high issues.
 - Most go away by updating `next` 16.2.4 → 16.5.x (which also updates `eslint-config-next`) and `zod` → 4.6.6+.
 - Never use `--force`. Run `npm audit` again after updating.
@@ -171,7 +170,7 @@ after each task and each bug fix.
 Found by reading every component for [FEATURES.md](../FEATURES.md).
 ⚠️ = fixing it changes how the site behaves or looks, so decide first.
 
-### 18. New menu items from admin never show on the menu ⬜ 🔴
+### 18. New menu items from admin never show on the menu ✅ (2026-12-08, PR #24)
 - **Where:** `components/admin/MenuDrawer/MenuDrawer.tsx` (`CATEGORIES`, `EMPTY_ITEM.category`)
 - **What:** the drawer offers `burgers`, `specials`, `sides`, `desserts`, `breakfast`, default `burgers`.
   The menu page only shows `single`, `meal`, `breakfast`, `extras`, `sauces`, `desserts`.
@@ -242,7 +241,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   render it in development if you don't want visitors to skip the trail.
 - `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`.
 
-### 29. One loading 3D model blanks the whole page ⬜
+### 29. One loading 3D model blanks the whole page ✅ (2026-12-08, PR #25)
 - **Found by:** the screenshot tests (2026-12-05).
 - **What:** React Three Fiber's `<Canvas>` uses Suspense. While *any* `.glb` is still loading,
   it suspends the whole page above it, including the `LoadingScreen`. On a slow connection
@@ -324,7 +323,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **Done:** also menu_items, restaurant_settings, challenge, and `/admin` itself (proxy.ts).
   `is_admin()` + rules in `supabase/policies/2026-12-06-admin-only-writes.sql` (with undo).
 
-### 38. Guests' live order tracker can't read their order ⬜
+### 38. Guests' live order tracker can't read their order ✅ (2026-12-08, PR #27)
 - **Where:** `components/order/OrderStepper/OrderStepper.tsx` reads `orders` by id.
 - **What:** guests can't read orders (RLS), so the stepper probably shows no updates for them.
 - **Next:** check on the preview as a guest; decide how guests should see their status.
