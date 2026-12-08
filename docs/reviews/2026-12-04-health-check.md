@@ -236,10 +236,14 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   are never disposed. That's a slow memory leak on the GPU.
 - **Fix:** `useMemo` them (and dispose on unmount). No visual change.
 
-### 28. Debug leftovers in production ⬜
+### 28. Debug leftovers in production ✅ (2026-12-09)
 - `DevShortcut` (Ctrl+Shift+K) is mounted for every visitor. Fine for a demo, but only
   render it in development if you don't want visitors to skip the trail.
-- `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`.
+  **Decision:** kept on purpose: the e2e tests and the README screenshot script use it on the
+  production build. Only its console message was removed.
+- `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`: removed.
+- `FORCE_SHOW_ALL_TIMES` (menu ignored opening hours): replaced by greyed-out breakfast cards
+  outside their hours (branch `feat/breakfast-hours`).
 
 ### 29. One loading 3D model blanks the whole page ✅ (2026-12-08, PR #25)
 - **Found by:** the screenshot tests (2026-12-05).
