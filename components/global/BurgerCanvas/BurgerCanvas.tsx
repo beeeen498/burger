@@ -10,8 +10,8 @@ import {
   buildBurgerSequence,
   BurgerIngredients,
 } from "@/lib/burgerUtils";
+import { BURGER_MODEL_PATH, modelPath } from "@/lib/modelPaths";
 import styles from "./BurgerCanvas.module.scss";
-import { BURGER_MODEL, modelPath } from "@/lib/modelPaths";
 
 // Props accepted by both the outer and inner components
 interface BurgerCanvasProps {
@@ -126,7 +126,7 @@ function BurgerScene({
   const meshes = useRef<{ [key: string]: THREE.Mesh }>({});
 
   // Load the shared GLB model that contains all ingredient meshes
-  const { scene } = useGLTF(BURGER_MODEL) as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
   const { camera } = useThree();
 
   useEffect(() => {
@@ -280,7 +280,7 @@ export default function BurgerCanvas({
 }
 
 // Preload the GLB so it's ready before the component mounts
-useGLTF.preload(BURGER_MODEL);
+useGLTF.preload(BURGER_MODEL_PATH);
 useGLTF.preload(modelPath("french_fries"));
 useGLTF.preload(modelPath("onion_rings_extra"));
 useGLTF.preload(modelPath("nuggets_extra"));

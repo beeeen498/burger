@@ -13,6 +13,18 @@ Format:
 
 ---
 
+## 2026-12-08 — Faster first load: low-poly 3D models
+
+- Built: simplified copies of burger.glb, onion_rings_extra.glb and nuggets_extra.glb in
+  `public/3d-models-lowpoly/`, originals untouched; `lib/modelPaths.ts` picks the folder (ADR 0002).
+  3D per page 15.7 MB → 4.3 MB, 14.2 s → 4.6 s on simulated 4G. Also merged #34 (README
+  screenshots) and #35 (checkout card form).
+- Learned: model weight is points (vertices), not only file compression; meshoptimizer simplifies
+  per part; a "before" in a speed test must go over the same throttled network as the "after".
+- Problems: screenshot tests hide the 3D, so a separate before/after script was needed;
+  GitHub macOS runners failed twice from capacity (reran).
+- Next: Vitest for unit tests; portfolio step 3 (65 lint errors to 0, lint in CI).
+
 ## 2026-12-08 — Six PRs merged, live account page, sticky header
 
 - Built: merged #24 (admin categories, #18), #25 (3D fallback, #2/#29), #26 (loading limit, #3),

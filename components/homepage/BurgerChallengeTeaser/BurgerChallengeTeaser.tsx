@@ -8,8 +8,8 @@ import { CiWarning } from "react-icons/ci";
 import { stackBurgerLayers, buildChallengeSequence } from "@/lib/burgerUtils";
 import Cta from "@/components/global/Cta/Cta";
 import * as THREE from "three";
+import { BURGER_MODEL_PATH, modelPath } from "@/lib/modelPaths";
 import styles from "./BurgerChallengeTeaser.module.scss";
-import { BURGER_MODEL, modelPath } from "@/lib/modelPaths";
 
 const PATTY_COUNT = 20;
 const LAYER_SEQUENCE = buildChallengeSequence(PATTY_COUNT);
@@ -71,7 +71,7 @@ function StackedBurger({
   camFov,
   windowWidth,
 }: StackedBurgerProps) {
-  const { scene } = useGLTF(BURGER_MODEL) as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
   const { camera } = useThree();
 
   const phase = useRef<"idle" | "descend" | "pause" | "ascend" | "restart">(
@@ -307,6 +307,6 @@ export default function BurgerChallengeTeaser() {
   );
 }
 
-useGLTF.preload(BURGER_MODEL);
+useGLTF.preload(BURGER_MODEL_PATH);
 useGLTF.preload(modelPath("french_fries"));
 useGLTF.preload(modelPath("vanilla_milkshake"));

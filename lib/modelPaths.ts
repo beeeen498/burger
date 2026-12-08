@@ -10,4 +10,4 @@ export function modelPath(name: string): string {
   return `/${folder}/${name}.glb`;
 }
 
-export const BURGER_MODEL = modelPath("burger");
+export const BURGER_MODEL_PATH = modelPath("burger");
