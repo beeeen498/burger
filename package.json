@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test",
-    "e2e:record": "RECORD=1 playwright test --project=record"
+    "e2e:record": "RECORD=1 playwright test --project=record",
+    "screenshots:readme": "README_SHOTS=1 playwright test --project=readme"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
