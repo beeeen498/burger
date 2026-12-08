@@ -13,6 +13,23 @@ Format:
 
 ---
 
+## 2026-12-08 — Six PRs merged, live account page, sticky header
+
+- Built: merged #24 (admin categories, #18), #25 (3D fallback, #2/#29), #26 (loading limit, #3),
+  #27 (guest tracker, #38; SQL run in Supabase first), #28 (card brand label 5px lower),
+  #29 (account page: live order status, error message, 8 s limit, footer stays down).
+  #30 open: sticky header only after the main header is off screen, duplicate removed, 404 page.
+  Branch protection on main (CI must pass, branch up to date) and auto-merge turned on.
+- Learned: IntersectionObserver tells when an element is on screen. Supabase Realtime and its
+  channel names. Auto-merge only waits if checks are required. Preview links need a Vercel login.
+- Problems: #26 merged before CI (no branch protection); see DEBUG. The live tracker and account
+  tests were done by hand on the live site; the preview couldn't be opened without Vercel login.
+- Next: check #30 on the live site; the old lint errors (then lint in CI); Vitest; a shared
+  "listen to orders" hook for the tracker and account page; clean `pnpm install` (old npm leftovers
+  in node_modules).
+
+---
+
 ## 2026-12-06 — Checkout errors, guest orders, admin-only access
 
 - Built: #19 failed orders stay on checkout with a message, button locks while saving;
