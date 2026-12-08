@@ -4,6 +4,7 @@
 // Shows user info and their order history.
 
 import { useEffect, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Header from "@/components/global/Header/Header";
@@ -34,12 +35,18 @@ export default function AccountPage() {
   const [userName, setUserName] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  // -- Check auth + fetch orders --
+  // -- Check auth, fetch orders, then listen for status changes --
   useEffect(() => {
+    let channel: RealtimeChannel | null = null;
+    // -- The page can close before the requests answer: then don't start listening --
+    let closed = false;
+
     const fetchData = async () => {
       // -- Get current user --
       const { data: { user } } = await supabase.auth.getUser();
+      if (closed) return;
 
       if (!user) {
         router.replace("/account/login");
@@ -49,17 +56,50 @@ export default function AccountPage() {
       setUserName(user.user_metadata?.full_name ?? "Chef");
 
       // -- Fetch user's orders --
-      const { data: orderData } = await supabase
+      const { data: orderData, error } = await supabase
         .from("orders")
         .select("id, order_number, status, items, total, method, placed_at")
         .eq("user_id", user.id)
         .order("placed_at", { ascending: false });
+      if (closed) return;
 
-      if (orderData) setOrders(orderData);
+      if (error) {
+        console.error("Account orders error:", error.message);
+        setLoadError(true);
+        setLoading(false);
+        return;
+      }
+      setOrders(orderData ?? []);
       setLoading(false);
+
+      // -- Live: when the admin moves one of this user's orders on, update its status --
+      channel = supabase
+        .channel(`account-orders-${user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "orders",
+            filter: `user_id=eq.${user.id}`,
+          },
+          (payload) => {
+            const { id, status } = payload.new as Partial<Order>;
+            if (!id || !status) return;
+            setOrders((current) =>
+              current.map((order) => (order.id === id ? { ...order, status } : order)),
+            );
+          },
+        )
+        .subscribe();
     };
 
     fetchData();
+
+    return () => {
+      closed = true;
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [router]);
 
   // -- Handle logout --
@@ -115,7 +155,11 @@ export default function AccountPage() {
         <div className={styles.ordersSection}>
           <h2 className={styles.sectionTitle}>Your Orders</h2>
 
-          {orders.length === 0 ? (
+          {loadError ? (
+            <div className={styles.empty} role="alert">
+              <p>We couldn&apos;t load your orders. Please refresh the page.</p>
+            </div>
+          ) : orders.length === 0 ? (
             <div className={styles.empty}>
               <p>No orders yet — time to fix that!</p>
               <Link href="/menu" className={styles.menuLink}>
@@ -125,7 +169,7 @@ export default function AccountPage() {
           ) : (
             <div className={styles.ordersList}>
               {orders.map((order) => (
-                <div key={order.id} className={styles.orderCard}>
+                <div key={order.id} className={styles.orderCard} data-testid="order-card">
                   {/* -- Order header -- */}
                   <div className={styles.orderHeader}>
                     <div className={styles.orderInfo}>
