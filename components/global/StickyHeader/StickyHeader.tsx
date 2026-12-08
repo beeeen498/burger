@@ -12,10 +12,12 @@ import MobileMenu from "@/components/global/Header/MobileMenu/MobileMenu";
 import styles from "./StickyHeader.module.scss";
 import { usePathname } from "next/navigation";
 import useCartStore from "@/lib/useCartStore";
+import useMainHeaderStore from "@/lib/useMainHeaderStore";
 
 const StickyHeader = () => {
-  const [visible, setVisible] = useState(false);
-  const scrolledIn = useRef(false);
+  // -- Shown only once the page's own header has left the screen --
+  const visible = useMainHeaderStore((s) => !s.inView);
+  const animated = useMainHeaderStore((s) => s.animate);
   const logoRef = useRef<HTMLHeadingElement>(null);
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -44,30 +46,6 @@ const StickyHeader = () => {
     };
     checkAuth();
   }, []);
-
-  // ── Scroll visibility logic ──
-  useEffect(() => {
-    setVisible(false);
-    scrolledIn.current = false;
-
-    const handleScroll = () => {
-      scrolledIn.current = true;
-      setVisible(window.scrollY > 99);
-    };
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (document.body.scrollHeight <= window.innerHeight) {
-          setVisible(true);
-          return;
-        }
-        if (window.scrollY > 130) setVisible(true);
-        window.addEventListener("scroll", handleScroll, { passive: true });
-      });
-    });
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [pathname]);
 
   // ── Set header height CSS variable ──
   useEffect(() => {
@@ -113,7 +91,7 @@ const StickyHeader = () => {
       className={`
       ${styles.stickyHeader} 
       ${visible ? styles.visible : ""} 
-      ${scrolledIn.current ? styles.animated : ""}
+      ${animated ? styles.animated : ""}
     `}
     >
       <div className={styles.headerContent}>

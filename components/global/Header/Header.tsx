@@ -10,11 +10,13 @@ import { HiOutlineShoppingBag } from "react-icons/hi2";
 import { HiOutlineMenu } from "react-icons/hi";
 import MobileMenu from "./MobileMenu/MobileMenu";
 import useCartStore from "@/lib/useCartStore";
+import useMainHeaderStore from "@/lib/useMainHeaderStore";
 
 import styles from "./Header.module.scss";
 
 const Header = () => {
   const logoRef = useRef<HTMLHeadingElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -61,6 +63,24 @@ const Header = () => {
     return () => clearTimeout(timeout);
   }, []);
 
+  // ── Tell the sticky header whether this header is on screen ──
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const { report } = useMainHeaderStore.getState();
+    let firstReport = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      report(entry.isIntersecting, !firstReport);
+      firstReport = false;
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      // -- Leaving the page: hide the sticky header until the next page's header reports --
+      report(true, false);
+    };
+  }, []);
+
   // ── Lock body scroll while mobile menu is open ──
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -70,7 +90,7 @@ const Header = () => {
   }, [menuOpen]);
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} ref={headerRef}>
       {/* ── Logo ── */}
       <Link href="/" className={styles.logoLink}>
         <h2 ref={logoRef} className={styles.logo} data-text="Smash'd">
