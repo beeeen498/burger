@@ -66,6 +66,16 @@ export default defineConfig({
           },
         ]
       : []),
+    // -- "readme" only exists when README_SHOTS=1 (pnpm screenshots:readme) --
+    ...(process.env.README_SHOTS
+      ? [
+          {
+            name: "readme",
+            testMatch: /tools\/readme-screenshots\.ts/,
+            use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+          },
+        ]
+      : []),
   ],
 
   // -- Build and start the site before testing; reuse it if already running locally --
