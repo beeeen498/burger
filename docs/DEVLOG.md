@@ -13,6 +13,16 @@ Format:
 
 ---
 
+## 2026-12-09 — Breakfast hours: greyed out instead of hidden
+
+- Built: the menu's `FORCE_SHOW_ALL_TIMES` demo switch is gone. Breakfast (07:00–11:00, from the
+  database) stays on the menu; outside its hours the card is greyed out with "Available
+  07:00–11:00" and disabled buttons. Visitor's local clock, read once when the menu loads.
+  Sold-out buttons are now really disabled too (before, only the mouse was blocked).
+  Files: `lib/menuHours.ts`, `MenuPage`, `MenuCard`, `SmallCard`, test `e2e/menu-hours.spec.ts`.
+- Learned: a function that takes the time as an argument (`isOpenAt(item, now)`) is easy to test.
+- Next: menu screenshots in CI change (tests run at 13:00, so breakfast is closed there): re-make.
+
 ## 2026-12-08 — Faster first load: low-poly 3D models
 
 - Built: simplified copies of burger.glb, onion_rings_extra.glb and nuggets_extra.glb in
