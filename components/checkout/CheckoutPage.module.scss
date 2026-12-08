@@ -509,6 +509,12 @@
             .cardDetails {
               display: flex;
               gap: 10px;
+
+              // -- Expiry and CVV share the row equally (50% each, minus the gap) --
+              & > * {
+                flex: 1;
+                min-width: 0;
+              }
             }
           }
 

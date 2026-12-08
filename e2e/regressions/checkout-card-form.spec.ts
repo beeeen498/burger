@@ -37,4 +37,7 @@ test("card form: brand inside the card field, expiry and CVV side by side", asyn
   const expiry = (await page.getByPlaceholder("MM/YY").boundingBox())!;
   const cvv = (await page.getByPlaceholder("CVV").boundingBox())!;
   expect(Math.abs(expiry.y - cvv.y)).toBeLessThan(2);
+  // -- ...and together as wide as the card field, half each --
+  expect(Math.abs(expiry.width - cvv.width)).toBeLessThan(2);
+  expect(cvv.x + cvv.width).toBeGreaterThan(field.x + field.width - 2);
 });
