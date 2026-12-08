@@ -168,9 +168,9 @@ export default function AdminOrders() {
                     📍 {order.address}
                   </span>
                 )}
-                {(order as any).phone && (
+                {order.phone && (
                   <span className={styles.customerDetail}>
-                    📞 {(order as any).phone}
+                    📞 {order.phone}
                   </span>
                 )}
               </div>

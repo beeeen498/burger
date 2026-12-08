@@ -215,7 +215,7 @@ export default function BurgerOfTheDay({ onReady }: BurgerOfTheDayProps) {
       </div>
 
       <div className={styles.right}>
-        <p className={styles.title}>Today's Special</p>
+        <p className={styles.title}>Today&apos;s Special</p>
         <h2 className={styles.name}>{data.name}</h2>
         <p className={styles.description}>{data.description}</p>
 

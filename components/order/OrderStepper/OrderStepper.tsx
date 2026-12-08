@@ -60,11 +60,9 @@ const OrderStepper = ({ supabaseOrderId }: OrderStepperProps) => {
           table: "orders",
         },
         (payload) => {
-          if (
-            (payload.new as any).id === supabaseOrderId &&
-            payload.new?.status
-          ) {
-            setStatus(payload.new.status as string);
+          const updated = payload.new as { id?: string; status?: string };
+          if (updated.id === supabaseOrderId && typeof updated.status === "string" && updated.status) {
+            setStatus(updated.status);
           }
         },
       )

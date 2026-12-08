@@ -30,7 +30,7 @@ const marqueeText = base.map((_, i) =>
 
 // ── Burger model with click escalation ────────────────
 function BurgerModel({ clickCount }: { clickCount: number }) {
-  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH);
   const floatRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Group>(null);
   const clock = useRef(0);

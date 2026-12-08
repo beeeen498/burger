@@ -172,7 +172,7 @@ export default function Contact() {
                     />
                     <span className={styles.checkboxCustom} aria-hidden="true" />
                     <span className={styles.checkboxText}>
-                      I've read the challenge rules and I know what I'm getting into
+                      I&apos;ve read the challenge rules and I know what I&apos;m getting into
                     </span>
                   </label>
                   {errors.challengeAck && <p className={styles.error}>{errors.challengeAck}</p>}
@@ -190,7 +190,7 @@ export default function Contact() {
           {/* success card */}
           <div ref={successRef} className={styles.successCard}>
             <span className={styles.successCheck}>✓</span>
-            <h3 className={styles.successTitle}>We'll be in touch!</h3>
+            <h3 className={styles.successTitle}>We&apos;ll be in touch!</h3>
             <p className={styles.successText}>
               Usually within 24 hours. Go eat a burger in the meantime 🍔
             </p>

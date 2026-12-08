@@ -44,7 +44,7 @@ function SideItem({
   scale: number;
   rotation?: [number, number, number];
 }) {
-  const { scene } = useGLTF(model) as any;
+  const { scene } = useGLTF(model);
   return (
     <primitive
       object={scene}
@@ -71,7 +71,7 @@ function StackedBurger({
   camFov,
   windowWidth,
 }: StackedBurgerProps) {
-  const { scene } = useGLTF(BURGER_MODEL_PATH) as any;
+  const { scene } = useGLTF(BURGER_MODEL_PATH);
   const { camera } = useThree();
 
   const phase = useRef<"idle" | "descend" | "pause" | "ascend" | "restart">(

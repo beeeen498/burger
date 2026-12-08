@@ -111,7 +111,7 @@ export default function MenuCard({ item }: MenuCardProps) {
       )}
       {item.is_chef_pick && !item.is_sold_out && (
         <span className={`${styles.badge} ${styles.chefPick}`}>
-          Chef's Pick
+          Chef&apos;s Pick
         </span>
       )}
       {item.is_most_popular && !item.is_sold_out && !item.is_chef_pick && (

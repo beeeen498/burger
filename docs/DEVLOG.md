@@ -23,7 +23,10 @@ Format:
   per part; a "before" in a speed test must go over the same throttled network as the "after".
 - Problems: screenshot tests hide the 3D, so a separate before/after script was needed;
   GitHub macOS runners failed twice from capacity (reran).
-- Next: Vitest for unit tests; portfolio step 3 (65 lint errors to 0, lint in CI).
+- Also: lint 65 → 33 errors (third-party `public/draco` skipped, quotes escaped in text, `any`
+  casts removed); the 33 left are React hook rules, next PR. Sticky header e2e test is flaky
+  under heavy local load (passes alone 24/24).
+- Next: Vitest for unit tests; React hook lint errors to 0; lint in CI.
 
 ## 2026-12-08 — Six PRs merged, live account page, sticky header
 

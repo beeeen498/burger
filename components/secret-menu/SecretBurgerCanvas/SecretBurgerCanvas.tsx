@@ -10,7 +10,7 @@ import styles from "./SecretBurgerCanvas.module.scss"
 
 // ── Inner component — must be inside Canvas ───────────
 function SecretBurgerModel({ visibleMeshes }: { visibleMeshes: string[] }) {
-  const { scene } = useGLTF(BURGER_MODEL_PATH) as any
+  const { scene } = useGLTF(BURGER_MODEL_PATH)
   const floatRef = useRef<THREE.Group>(null)
   const spinRef = useRef<THREE.Group>(null)
   const clock = useRef(0)
