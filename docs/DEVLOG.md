@@ -24,7 +24,11 @@ Format:
   channel names. Auto-merge only waits if checks are required. Preview links need a Vercel login.
 - Problems: #26 merged before CI (no branch protection); see DEBUG. The live tracker and account
   tests were done by hand on the live site; the preview couldn't be opened without Vercel login.
-- Next: check #30 on the live site; the old lint errors (then lint in CI); Vitest; a shared
+- Also: #30 merged (sticky header). It showed that the main header looked different per page
+  (menu: no frame, account: blue): #32 gives every page the same frame and removes a 39px gap above
+  the kitchen banner. Lesson: a visual change goes live only after I've seen it (new rule in the
+  global CLAUDE.md). Health check: 23 of 38 done, nothing visitor-facing left.
+- Next: the old lint errors (then lint in CI); Vitest; a shared
   "listen to orders" hook for the tracker and account page; clean `pnpm install` (old npm leftovers
   in node_modules).
 
