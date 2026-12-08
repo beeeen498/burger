@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas";
 import { useGLTF } from "@react-three/drei";
 import { CiWarning } from "react-icons/ci";
 import { stackBurgerLayers, buildChallengeSequence } from "@/lib/burgerUtils";
@@ -241,7 +242,7 @@ export default function BurgerChallengeTeaser() {
         <div className={styles.warningTape} />
 
         <div className={styles.viewport}>
-          <Canvas
+          <SafeCanvas
             camera={{ position: [0, 0, camZ], fov: camFov }}
             gl={{ antialias: true, alpha: true }}
             onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
@@ -278,7 +279,7 @@ export default function BurgerChallengeTeaser() {
               scale={0.1}
               rotation={[0.4, 0, 0]}
             />
-          </Canvas>
+          </SafeCanvas>
           <div className={styles.vignette} />
         </div>
 

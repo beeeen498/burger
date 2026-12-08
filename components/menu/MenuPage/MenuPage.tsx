@@ -50,6 +50,9 @@ export interface MenuItem {
   created_at: string;
 }
 
+// ── How long to wait for the menu before showing an error ──
+const MENU_REQUEST_TIMEOUT = 8000;
+
 // ── Category order and labels: shared with the admin (lib/menuCategories.ts) ──
 const CATEGORIES = MENU_CATEGORIES;
 
@@ -92,12 +95,18 @@ export default function MenuPage() {
     async function fetchMenuItems() {
       setPageReady(false);
 
+      // ── Give up after a while instead of loading forever (review item #3) ──
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), MENU_REQUEST_TIMEOUT);
       const { data, error } = await supabase
         .from("menu_items")
         .select("*")
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .abortSignal(controller.signal);
+      clearTimeout(timer);
 
       if (error) {
+        console.error("Menu load error:", error);
         setError(error.message);
       } else {
         setItems(
@@ -130,10 +139,10 @@ export default function MenuPage() {
 
   // ---------- page is ready only once BOTH fetches are done ----------
   useEffect(() => {
-    if (!loading && burgerOfTheDayReady) {
+    if (!loading && (burgerOfTheDayReady || error)) {
       setPageReady(true);
     }
-  }, [loading, burgerOfTheDayReady]);
+  }, [loading, burgerOfTheDayReady, error]);
 
   // ── Scrollspy — update active category as user scrolls ──
   useEffect(() => {
@@ -182,7 +191,17 @@ export default function MenuPage() {
 
   // ── Loading and error states ────────────────────────
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (error)
+    return (
+      <main className={styles.page}>
+        <div className={styles.loadError} role="alert">
+          <p>We couldn&apos;t load the menu. Please try again.</p>
+          <button type="button" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </div>
+      </main>
+    );
 
   return (
     <main className={styles.page}>

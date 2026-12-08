@@ -130,10 +130,9 @@ test("checkout: pickup order with a promo code, saved and confirmed", async ({ p
   await expect(cartDrawer(page).getByText("Your cart is lonely 🍔")).toBeVisible();
 });
 
-// Known bug (review item #3): on a slow machine the redirect can happen during the first
-// 1.5 s of the loading screen, which then never goes away. Fails on CI, usually passes on a Mac.
-// Turn back on (test → no fixme) when #3 is fixed, as the proof.
-test.fixme("secret menu: no entry without unlocking", async ({ page }) => {
+// Review item #3: on a slow machine the redirect happened during the first 1.5 s of the
+// loading screen, which then never went away (failed on CI). Fixed: this test is the proof.
+test("secret menu: no entry without unlocking", async ({ page }) => {
   await open(page, "/secret-menu", "Singles"); // sent away to the menu
   await expect(page).toHaveURL(/\/menu(\?|$)/); // the menu may add ?category=…
 });

@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { useThree, useFrame } from "@react-three/fiber";
+import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas";
 import * as THREE from "three";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { useGLTF } from "@react-three/drei";
@@ -246,7 +247,7 @@ export default function BurgerCanvas({
 
   return (
     <div className={styles.canvasWrapper} style={{ opacity: ready ? 1 : 0 }}>
-      <Canvas
+      <SafeCanvas
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
@@ -272,7 +273,7 @@ export default function BurgerCanvas({
             />
           );
         })}
-      </Canvas>
+      </SafeCanvas>
     </div>
   );
 }
