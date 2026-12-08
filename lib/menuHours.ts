@@ -19,11 +19,12 @@ function toMinutes(time: string): number | null {
 
 // -- Is the item open at this moment? Items without hours are always open. --
 // Hours that can't be read count as "always open": a typo in the database should not hide food.
+// Hours past midnight (22:00–02:00) aren't supported yet, so they count as unreadable too.
 export function isOpenAt(item: OpeningHours, now: Date): boolean {
   if (!item.available_from || !item.available_until) return true;
   const from = toMinutes(item.available_from);
   const until = toMinutes(item.available_until);
-  if (from === null || until === null) {
+  if (from === null || until === null || from >= until) {
     console.warn(`Unreadable opening hours: "${item.available_from}"–"${item.available_until}"`);
     return true;
   }

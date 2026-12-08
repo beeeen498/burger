@@ -22,6 +22,7 @@ test.describe("isOpenAt (plain logic)", () => {
   test("unreadable hours count as open (a typo must not hide food)", () => {
     expect(isOpenAt({ available_from: "7am", available_until: "11:00" }, at("15:00"))).toBe(true);
     expect(isOpenAt({ available_from: "25:00", available_until: "11:00" }, at("15:00"))).toBe(true);
+    expect(isOpenAt({ available_from: "22:00", available_until: "02:00" }, at("15:00"))).toBe(true);
   });
 
   test("label shows hours without seconds", () => {
