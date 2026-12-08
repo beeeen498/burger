@@ -101,3 +101,34 @@
     }
   }
 }
+
+// ── Menu couldn't load (review item #3) ──────────────
+.loadError {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-family: var(--header-font), sans-serif;
+  font-size: 1.2rem;
+  color: var(--black);
+  text-align: center;
+  padding: 24px;
+
+  button {
+    padding: 14px 28px;
+    font-family: var(--header-font), sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--yellow);
+    color: var(--black);
+    border: var(--border);
+    border-radius: 10px;
+    box-shadow: var(--box-shadow);
+    cursor: pointer;
+  }
+}
