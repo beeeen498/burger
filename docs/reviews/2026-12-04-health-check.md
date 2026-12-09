@@ -10,14 +10,14 @@ Items 29–39 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**26 of 39 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38). **13 open:**
+**27 of 39 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39). **12 open:**
 
 - 🔴 **Visitors notice these: fix first**
   none left
 - 🧹 **Housekeeping: mostly small**
   10 function order ·
   14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
-  27 3D memory leak · 39 closed/sold-out items still orderable
+  27 3D memory leak
 - 🤔 **Need a decision first**
   22 cart merges versions ⚠️ · 23 small card tilt ⚠️ · 25 texts vs code · 26 unused admin fields ·
   15, 24: "real shop" safety, maybe skip (permanent demo)
@@ -332,7 +332,7 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **What:** guests can't read orders (RLS), so the stepper probably shows no updates for them.
 - **Next:** check on the preview as a guest; decide how guests should see their status.
 
-### 39. Closed or sold-out items can still be ordered ⬜ (found 2026-12-09)
+### 39. Closed or sold-out items can still be ordered ✅ (2026-12-09, branch `feat/checkout-availability`)
 - **Found by:** the code review of `feat/breakfast-hours`.
 - **What:** the menu card now blocks closed (breakfast after 11:00) and sold-out items, but they
   still reach the cart in 3 ways: the item page by its address (`ItemDetailPage.tsx` checks
@@ -340,6 +340,8 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   and a cart saved earlier (kept in the browser; checkout doesn't check again).
 - **Fix:** one check at checkout: "is everything in the cart still available?" (`lib/menuHours.ts`
   + `is_sold_out`), with a clear message and the item removable. About 30–45 minutes.
+- **Done:** `lib/cartAvailability.ts` + checkout checks on open and on Place Order; test
+  `e2e/checkout-availability.spec.ts`. Not in the database itself (see item 15).
 
 ## Suggested order
 
