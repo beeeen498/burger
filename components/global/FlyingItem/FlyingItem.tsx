@@ -34,6 +34,7 @@ const FlyingItem = () => {
     // Get bag icon's position on screen
     const bagRect = bagIcon.getBoundingClientRect()
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- stores a position measured on screen (allowed use)
     setCoords({
       startX: flyFrom.x,
       startY: flyFrom.y,

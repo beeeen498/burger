@@ -59,6 +59,22 @@ const CATEGORIES = MENU_CATEGORIES;
 // ── Categories that use the small card layout ──
 const SMALL_CARD_CATEGORIES = ["extras", "sauces", "desserts"];
 
+// ── Check if an item is available at the current time ──
+function isItemAvailableNow(item: MenuItem): boolean {
+  if (!item.available_from || !item.available_until) return true;
+
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const [fromHour, fromMin] = item.available_from.split(":").map(Number);
+  const [untilHour, untilMin] = item.available_until.split(":").map(Number);
+
+  const fromMinutes = fromHour * 60 + fromMin;
+  const untilMinutes = untilHour * 60 + untilMin;
+
+  return currentMinutes >= fromMinutes && currentMinutes < untilMinutes;
+}
+
 export default function MenuPage() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -120,22 +136,6 @@ export default function MenuPage() {
 
     fetchMenuItems();
   }, []);
-
-  // ── Check if an item is available at the current time ──
-  function isItemAvailableNow(item: MenuItem): boolean {
-    if (!item.available_from || !item.available_until) return true;
-
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-    const [fromHour, fromMin] = item.available_from.split(":").map(Number);
-    const [untilHour, untilMin] = item.available_until.split(":").map(Number);
-
-    const fromMinutes = fromHour * 60 + fromMin;
-    const untilMinutes = untilHour * 60 + untilMin;
-
-    return currentMinutes >= fromMinutes && currentMinutes < untilMinutes;
-  }
 
   // ---------- page is ready only once BOTH fetches are done ----------
   useEffect(() => {

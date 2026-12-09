@@ -12,13 +12,14 @@ import MobileMenu from "./MobileMenu/MobileMenu";
 import useCartStore from "@/lib/useCartStore";
 import useMainHeaderStore from "@/lib/useMainHeaderStore";
 
+import { useIsClient } from "@/lib/useIsClient";
 import styles from "./Header.module.scss";
 
 const Header = () => {
   const logoRef = useRef<HTMLHeadingElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient(); // the cart badge needs the saved cart (browser only)
 
   // ── Cart store ──
   const { items, toggleCart } = useCartStore();
@@ -27,10 +28,6 @@ const Header = () => {
 
   // ── Total number of items in the cart ──
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 

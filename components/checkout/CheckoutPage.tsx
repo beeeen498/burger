@@ -2,7 +2,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { toCents } from "@/lib/money";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import useOrderStore from "@/lib/useOrderStore";
 import Link from "next/link";
@@ -17,7 +17,7 @@ const CheckoutPage = () => {
   const { setOrderData } = useOrderStore();
 
   // ── Track when user landed on checkout (for speed timer) ──
-  const checkoutStartedAt = useRef(Date.now());
+  const [checkoutStartedAt] = useState(() => Date.now());
 
   // ── Delivery or pickup selection ──
   const [orderType, setOrderType] = useState<"delivery" | "pickup">("delivery");
@@ -604,6 +604,7 @@ const CheckoutPage = () => {
                           setOrderError("");
 
                           // ── Generate a random order number ──
+                          // eslint-disable-next-line react-hooks/purity -- runs on click, not while drawing
                           const orderNumber = `SMSHD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
                           // ── Save order to Supabase for admin dashboard ──
@@ -666,7 +667,8 @@ const CheckoutPage = () => {
                               orderType === "delivery"
                                 ? `${street}, ${city}`
                                 : undefined,
-                            checkoutStartedAt: checkoutStartedAt.current,
+                            checkoutStartedAt,
+                            // eslint-disable-next-line react-hooks/purity -- runs on click, not while drawing
                             placedAt: Date.now(),
                           });
 

@@ -72,7 +72,8 @@ function StackedBurger({
   windowWidth,
 }: StackedBurgerProps) {
   const { scene } = useGLTF(BURGER_MODEL_PATH);
-  const { camera } = useThree();
+  // The camera is read inside effects through get(): changing a value a hook returned breaks React's rules
+  const getThree = useThree((state) => state.get);
 
   const phase = useRef<"idle" | "descend" | "pause" | "ascend" | "restart">(
     "idle",
@@ -119,6 +120,7 @@ function StackedBurger({
       camBottomY.current = totalBox.min.y - 1;
     }
 
+    const camera = getThree().camera;
     camera.position.set(0, camTopY.current, camZ);
     camera.lookAt(0, camTopY.current, 0);
 
@@ -126,7 +128,7 @@ function StackedBurger({
 
     // Tell parent burger is ready — IntersectionObserver starts only after this
     onReady();
-  }, [scene, camera, camZ, camFov]);
+  }, [scene, getThree, camZ, camFov]);
 
   // ─── Start/stop animation ──────────────────────────────────────────────────
   useEffect(() => {
@@ -136,13 +138,14 @@ function StackedBurger({
     } else {
       phase.current = "idle";
       clock.current = 0;
+      const camera = getThree().camera;
       camera.position.set(0, camTopY.current, camZ);
       camera.lookAt(0, camTopY.current, 0);
     }
-  }, [play, camera, camZ]);
+  }, [play, getThree, camZ]);
 
   // ─── Animation loop ───────────────────────────────────────────────────────
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (!play || phase.current === "idle") return;
 
     clock.current += delta;
