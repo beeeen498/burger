@@ -107,6 +107,25 @@
           border-bottom: var(--border);
         }
 
+        // ── Item that can't be ordered now: reason + Remove ──
+        .blockedReason {
+          display: block;
+          margin-top: 4px;
+          font-size: 0.75rem;
+          color: var(--pink);
+        }
+
+        .removeBtn {
+          font: inherit;
+          font-size: 0.75rem;
+          padding: 4px 10px;
+          border: var(--border);
+          border-radius: 6px;
+          background: var(--white);
+          color: var(--black);
+          cursor: pointer;
+        }
+
         // ── Each cart item row ──
         > div {
           display: flex;

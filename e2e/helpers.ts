@@ -22,6 +22,16 @@ export const test = base.extend<{ fakeBackend: void }>({
         notFound: "abort",
       });
 
+      // -- Checkout's availability check isn't in the recording: answer "nothing blocked".
+      //    (Unanswered, the database library retries after a pause, which never ends on a
+      //    paused clock.) Tests about it set their own answer (e2e/checkout-availability.spec.ts) --
+      await page.route(
+        (url) =>
+          url.pathname.endsWith("/menu_items") &&
+          (url.searchParams.get("select") ?? "").startsWith("id,is_sold_out"),
+        (route) => route.fulfill({ json: [] }),
+      );
+
       // -- Live updates (Realtime) switched off: the socket opens but never sends anything --
       await page.routeWebSocket(/supabase\.co\/realtime\//, () => {});
 
