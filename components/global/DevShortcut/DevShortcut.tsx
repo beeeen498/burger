@@ -14,7 +14,6 @@ export default function DevShortcut() {
         e.preventDefault()
         localStorage.setItem(LS_WHISPER_DONE, "yes")
         localStorage.setItem(LS_BURGER_CLICKED, "yes")
-        console.log("🔓 Dev shortcut activated — go to /menu to see the lock icon")
       }
     }
 

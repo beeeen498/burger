@@ -13,6 +13,14 @@ Format:
 
 ---
 
+## 2026-12-09 — Debug leftovers removed (health check #28)
+
+- Built: removed `console.log("LOGIN SUCCESS")` (AdminLogin) and the Ctrl+Shift+K shortcut's
+  console message (DevShortcut). The shortcut itself stays: tests and the README screenshot
+  script use it on the production build.
+- Next: the menu's `FORCE_SHOW_ALL_TIMES` switch becomes greyed-out breakfast cards outside
+  07:00–11:00 (`feat/breakfast-hours`).
+
 ## 2026-12-09 — CI on Linux, lint at 0, Vercel storage
 
 - Built: CI moved from macOS to Linux (#38): macOS runners failed to start 4 times. The 12
