@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "e2e:record": "RECORD=1 playwright test --project=record",
     "screenshots:readme": "README_SHOTS=1 playwright test --project=readme"
@@ -33,13 +34,14 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^20.19.43",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.184.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

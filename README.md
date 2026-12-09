@@ -163,6 +163,18 @@ Row Level Security is enabled on all tables with policies for admin access and c
 
 ## Testing
 
+Two kinds of tests:
+
+- **Unit tests** ([Vitest](https://vitest.dev)): plain logic in `lib/` (opening hours, cart
+  availability, money rounding, model paths). Files sit next to the code: `lib/*.test.ts`.
+  No browser, no build: they run in under a second.
+
+  ```bash
+  pnpm test:unit
+  ```
+
+- **End-to-end tests** (Playwright, below): a real browser clicks through the site.
+
 End-to-end tests use [Playwright](https://playwright.dev) on the **production build**
 (`pnpm build` + `pnpm start` on port 3100, started automatically).
 
