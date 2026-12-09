@@ -47,7 +47,7 @@ This isn't a template or a tutorial follow-along. Every feature, design decision
 - **Burger of the Day** — admin-controlled featured item with its own 3D display
 - **Secret menu** — daily password, 24-hour access timer, unique burger cards with themed variants (classified dossier, corrupted glitch, retro diner)
 - **Burger Challenge** — leaderboard with record holder, patty count, and time to beat — all fetched from Supabase
-- **Multi-step checkout** — delivery/pickup toggle, address form, tip selection, promo codes validated against Supabase, card form with brand detection
+- **Multi-step checkout** — delivery/pickup toggle, address form, tip selection, promo codes validated against Supabase, card form with brand detection; items in the bag are checked again before ordering (sold out or outside opening hours → shown with a Remove button)
 - **Order confirmation** — receipt UI with order details, status stepper, referral code
 - **Customer auth** — signup, login, order history page
 - **Kitchen status** — live open/closing soon/closed banner. When closed, checkout shows "orders will be delivered tomorrow"

@@ -15,6 +15,19 @@ Format:
 - Lesson: how to avoid or spot it next time
 
 ---
+## 2026-12-09 — Checkout tests hung after adding the availability check
+
+- Symptom: two old checkout tests (#19) failed: the order was never sent. Only in tests; the
+  real site worked.
+- Error: `expect(received).toBe(expected)` → Expected: 1, Received: 0 (no order request).
+- Cause: the new availability request wasn't in the recorded test data, so it failed. supabase-js
+  then **retries after a pause** (a `setTimeout`), and these tests stop the page's clock
+  (`page.clock.pauseAt`): the pause never ended, so Place Order waited forever.
+- Fix: the test setup answers that request by default ("every item available"),
+  `e2e/helpers.ts`; tests about it give their own answer. PR #44.
+- Lesson: with a paused clock, anything that waits on a timer (retries, debounce, time limits)
+  hangs instead of failing. A request the recording doesn't know needs its own answer.
+
 ## 2026-12-09 — Menu page downloaded onion rings and nuggets twice
 
 - Symptom: after the low-poly change (#36), the live menu page downloaded 19.5 MB of 3D, more
