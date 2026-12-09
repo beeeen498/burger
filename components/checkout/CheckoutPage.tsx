@@ -8,7 +8,12 @@ import useOrderStore from "@/lib/useOrderStore";
 import Link from "next/link";
 import Header from "../global/Header/Header";
 import useCartStore, { type CartItem } from "@/lib/useCartStore";
-import { findUnavailable, menuItemId, type Unavailable } from "@/lib/cartAvailability";
+import {
+  AVAILABILITY_COLUMNS,
+  findUnavailable,
+  menuItemId,
+  type Unavailable,
+} from "@/lib/cartAvailability";
 import BackgroundCanvas from "../global/BackgroundCanvas/BackgroundCanvas";
 import styles from "./CheckoutPage.module.scss";
 
@@ -25,7 +30,7 @@ async function checkAvailability(cart: CartItem[]): Promise<Unavailable[]> {
   try {
     const { data, error } = await supabase
       .from("menu_items")
-      .select("id, is_sold_out, available_from, available_until")
+      .select(AVAILABILITY_COLUMNS)
       .in("id", ids)
       .abortSignal(controller.signal);
     if (error) throw error;
@@ -73,9 +78,15 @@ const CheckoutPage = () => {
   const blockedReason = (cartId: string) => {
     const found = unavailable.find((u) => u.cartId === cartId);
     if (!found) return null;
-    return found.reason === "sold_out" ? "Sold out" : `Not available now (${found.hours})`;
+    if (found.reason === "sold_out") return "Sold out";
+    if (found.reason === "removed") return "No longer on the menu";
+    return `Not available now (${found.hours})`;
   };
   const hasBlocked = items.some((item) => blockedReason(item.id) !== null);
+  // -- Shown by Place Order while something is blocked (goes away once it's removed) --
+  const blockedMessage = hasBlocked
+    ? "Some items can't be ordered right now. Remove them from Your Order to continue."
+    : "";
 
   // ── Calculate subtotal from cart items ──
   const subtotal = toCents(
@@ -240,6 +251,7 @@ const CheckoutPage = () => {
                         <button
                           className={styles.removeBtn}
                           onClick={() => removeItem(item.id)}
+                          disabled={placing}
                           aria-label={`Remove ${item.name}`}
                         >
                           Remove
@@ -668,9 +680,6 @@ const CheckoutPage = () => {
                           const blocked = await checkAvailability(items);
                           if (blocked.length > 0) {
                             setUnavailable(blocked);
-                            setOrderError(
-                              "Some items can't be ordered right now. Remove them from Your Order to continue.",
-                            );
                             setPlacing(false);
                             return;
                           }
@@ -754,9 +763,9 @@ const CheckoutPage = () => {
                         ? "Placing order…"
                         : `Place Order — $${total.toFixed(2)}`}
                     </button>
-                    {orderError && (
+                    {(orderError || blockedMessage) && (
                       <p role="alert" className={styles.error}>
-                        {orderError}
+                        {orderError || blockedMessage}
                       </p>
                     )}
                   </div>

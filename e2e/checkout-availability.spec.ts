@@ -1,5 +1,5 @@
 import type { Page, Route } from "@playwright/test";
-import { test, expect, stepUntilLoaded, advance } from "./helpers";
+import { test, expect, stepUntilLoaded, advance, isAvailabilityCheck, askedIds } from "./helpers";
 import { findUnavailable, menuItemId } from "../lib/cartAvailability";
 
 // ----- Checkout: cart items that are sold out or closed right now can't be ordered -----
@@ -30,6 +30,12 @@ test.describe("findUnavailable (plain logic)", () => {
     ]);
   });
 
+  test("an item deleted from the menu is blocked", () => {
+    expect(findUnavailable([BURGER.id], [COFFEE], at("09:00"))).toEqual([
+      { cartId: BURGER.id, reason: "removed" },
+    ]);
+  });
+
   test("custom and secret burgers aren't menu items: nothing to check", () => {
     expect(menuItemId("custom-burger-1733140800000")).toBeNull();
     expect(menuItemId("secret-burger")).toBeNull();
@@ -54,13 +60,11 @@ test.describe("checkout page", () => {
 
   async function addCoffeeAt0900(page: Page) {
     await page.route(
-      (url) => url.pathname.endsWith("/menu_items") && (url.searchParams.get("select") ?? "").startsWith("id,is_sold_out"),
-      (route: Route) => {
-        const ids = (new URL(route.request().url()).searchParams.get("id") ?? "").replace(/^in\.\(|\)$/g, "").split(",");
-        return route.fulfill({
-          json: ids.map((id) => ({ id, is_sold_out: false, available_from: "07:00:00", available_until: "11:00:00" })),
-        });
-      },
+      isAvailabilityCheck,
+      (route: Route) =>
+        route.fulfill({
+          json: askedIds(route).map((id) => ({ id, is_sold_out: false, available_from: "07:00:00", available_until: "11:00:00" })),
+        }),
     );
     await setTime(page, "09:00");
     await page.goto("/menu");
@@ -87,9 +91,11 @@ test.describe("checkout page", () => {
     await expect(page.getByText("Not available now (07:00–11:00)")).toBeVisible();
     await fillPickupAndCard(page);
     await expect(page.getByRole("button", { name: /Place Order/ })).toBeDisabled();
+    await expect(page.getByText("Some items can't be ordered right now")).toBeVisible();
 
     await page.getByRole("button", { name: "Remove Coffee" }).click();
     await expect(page.getByText("Nothing to Checkout")).toBeVisible();
+    await expect(page.getByText("Some items can't be ordered right now")).toHaveCount(0);
   });
 
   test("an item that closes while on checkout is caught on Place Order", async ({ page }) => {

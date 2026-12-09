@@ -12,7 +12,11 @@ export interface MenuAvailability extends OpeningHours {
 
 export type Unavailable =
   | { cartId: string; reason: "sold_out" }
+  | { cartId: string; reason: "removed" } // deleted from the menu after it went into the bag
   | { cartId: string; reason: "closed"; hours: string };
+
+// -- Columns checkout asks for (tests recognise the request by this exact value) --
+export const AVAILABILITY_COLUMNS = "id,is_sold_out,available_from,available_until";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,9 +36,10 @@ export function findUnavailable(
   const result: Unavailable[] = [];
   for (const cartId of cartIds) {
     const id = menuItemId(cartId);
-    const item = id ? byId.get(id) : undefined;
-    if (!item) continue;
-    if (item.is_sold_out) result.push({ cartId, reason: "sold_out" });
+    if (!id) continue;
+    const item = byId.get(id);
+    if (!item) result.push({ cartId, reason: "removed" });
+    else if (item.is_sold_out) result.push({ cartId, reason: "sold_out" });
     else if (!isOpenAt(item, now)) result.push({ cartId, reason: "closed", hours: hoursLabel(item) });
   }
   return result;
