@@ -13,6 +13,15 @@ Format:
 
 ---
 
+## 2026-12-10 — Security audit clean; challenge clouds tidied (health check #27)
+
+- Built: `pnpm audit`: 0 known vulnerabilities. Challenge clouds build their material and shape
+  once (`useMemo`) and free them on unmount (`ChallengeBurgerScene.tsx`). No visible change.
+- Learned: measure before fixing. Counting GPU buffers on the live page showed the "leak" never
+  grew (the clouds don't re-render), so this was tidy-up, not a speed fix.
+- Problems: two screenshots of the same build differ (the clouds bob with real frame timing), so
+  before/after was compared by eye.
+
 ## 2026-12-09 — Unit tests with Vitest
 
 - Built: Vitest 5 (`pnpm test:unit`, `vitest.config.ts`: only `lib/**/*.test.ts`), runs in CI
