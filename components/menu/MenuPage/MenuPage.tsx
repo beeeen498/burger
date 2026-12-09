@@ -12,6 +12,7 @@ import MenuFilters from "../MenuFilters/MenuFilters";
 import SecretMenuBanner from "../SecretMenuBanner/SecretMenuBanner";
 import BurgerOfTheDay from "../BurgerOfTheDay/BurgerOfTheDay";
 import MenuCard from "../MenuCard/MenuCard";
+import { isOpenAt } from "@/lib/menuHours";
 import SmallCard from "../SmallCard/SmallCard";
 import SecretLock from "../SecretLock/SecretLock";
 import CalorieFilter from "../CalorieFilter/CalorieFilter";
@@ -19,9 +20,6 @@ import SurpriseModal from "../SurpriseModal/SurpriseModal";
 
 import { CATEGORY_LABELS, MENU_CATEGORIES } from "@/lib/menuCategories";
 import styles from "./MenuPage.module.scss";
-
-// ── DEV ONLY — force breakfast items to always show ──
-const FORCE_SHOW_ALL_TIMES = true;
 
 export interface MenuItem {
   id: string;
@@ -59,24 +57,10 @@ const CATEGORIES = MENU_CATEGORIES;
 // ── Categories that use the small card layout ──
 const SMALL_CARD_CATEGORIES = ["extras", "sauces", "desserts"];
 
-// ── Check if an item is available at the current time ──
-function isItemAvailableNow(item: MenuItem): boolean {
-  if (!item.available_from || !item.available_until) return true;
-
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-  const [fromHour, fromMin] = item.available_from.split(":").map(Number);
-  const [untilHour, untilMin] = item.available_until.split(":").map(Number);
-
-  const fromMinutes = fromHour * 60 + fromMin;
-  const untilMinutes = untilHour * 60 + untilMin;
-
-  return currentMinutes >= fromMinutes && currentMinutes < untilMinutes;
-}
-
 export default function MenuPage() {
   const [items, setItems] = useState<MenuItem[]>([]);
+  // -- The visitor's clock, read once when the menu arrives (opening hours are checked against it) --
+  const [checkedAt, setCheckedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -125,11 +109,9 @@ export default function MenuPage() {
         console.error("Menu load error:", error);
         setError(error.message);
       } else {
-        setItems(
-          (data || []).filter(
-            (item) => FORCE_SHOW_ALL_TIMES || isItemAvailableNow(item),
-          ),
-        );
+        // -- Items outside their opening hours stay listed (the cards grey them out) --
+        setItems(data || []);
+        setCheckedAt(new Date());
       }
       setLoading(false);
     }
@@ -268,7 +250,11 @@ export default function MenuPage() {
                     SMALL_CARD_CATEGORIES.includes(category) ? (
                       <SmallCard key={item.id} item={item} />
                     ) : (
-                      <MenuCard key={item.id} item={item} />
+                      <MenuCard
+                        key={item.id}
+                        item={item}
+                        closed={checkedAt !== null && !isOpenAt(item, checkedAt)}
+                      />
                     ),
                   )}
                 </div>

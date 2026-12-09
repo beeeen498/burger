@@ -107,15 +107,15 @@ export default function SmallCard({ item }: SmallCardProps) {
       {/* ── Quantity controls + add to cart ── */}
       <div className={styles.actions}>
         <div className={styles.quantity}>
-          <button className={styles.qtyBtn} onClick={handleRemove}>
+          <button className={styles.qtyBtn} onClick={handleRemove} disabled={item.is_sold_out}>
             −
           </button>
           <span className={styles.qtyNum}>{quantity}</span>
-          <button className={styles.qtyBtn} onClick={handleAdd}>
+          <button className={styles.qtyBtn} onClick={handleAdd} disabled={item.is_sold_out}>
             +
           </button>
         </div>
-        <button className={styles.addBtn} onClick={handleAddToCart}>
+        <button className={styles.addBtn} onClick={handleAddToCart} disabled={item.is_sold_out}>
           Add to Cart
         </button>
       </div>

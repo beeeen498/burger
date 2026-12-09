@@ -41,7 +41,7 @@ This isn't a template or a tutorial follow-along. Every feature, design decision
 
 ### Customer-Facing
 
-- **Menu page** — filterable grid of items with 3D models, badges (Chef's Pick, Most Popular, New, Sold Out), and inline add-to-cart
+- **Menu page** — filterable grid of items with 3D models, badges (Chef's Pick, Most Popular, New, Sold Out), breakfast greyed out outside 07:00–11:00 (visitor's local clock), and inline add-to-cart
 - **Build Your Own Burger** — category-based ingredient selector with live 3D preview, nutrition panel, calorie tracking, surprise randomizer, and shareable URLs
 - **Item detail pages** — topping customization, side item selector with 3D model swapping
 - **Burger of the Day** — admin-controlled featured item with its own 3D display

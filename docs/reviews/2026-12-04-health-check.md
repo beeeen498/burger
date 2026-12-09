@@ -6,18 +6,18 @@ was out of scope.
 
 **Summary: 28 items.** 4 critical, 7 to fix, 6 safety nets to add (items 1–17, first pass),
 plus 11 more found while writing [FEATURES.md](../FEATURES.md) (items 18–28).
-Items 29–38 were found later by the tests and preview checks (2026-12-05).
+Items 29–39 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**26 of 38 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38). **12 open:**
+**26 of 39 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38). **13 open:**
 
 - 🔴 **Visitors notice these: fix first**
   none left
 - 🧹 **Housekeeping: mostly small**
   10 function order ·
   14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
-  27 3D memory leak
+  27 3D memory leak · 39 closed/sold-out items still orderable
 - 🤔 **Need a decision first**
   22 cart merges versions ⚠️ · 23 small card tilt ⚠️ · 25 texts vs code · 26 unused admin fields ·
   15, 24: "real shop" safety, maybe skip (permanent demo)
@@ -331,6 +331,15 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
 - **Where:** `components/order/OrderStepper/OrderStepper.tsx` reads `orders` by id.
 - **What:** guests can't read orders (RLS), so the stepper probably shows no updates for them.
 - **Next:** check on the preview as a guest; decide how guests should see their status.
+
+### 39. Closed or sold-out items can still be ordered ⬜ (found 2026-12-09)
+- **Found by:** the code review of `feat/breakfast-hours`.
+- **What:** the menu card now blocks closed (breakfast after 11:00) and sold-out items, but they
+  still reach the cart in 3 ways: the item page by its address (`ItemDetailPage.tsx` checks
+  neither), Burger of the Day (admin can pick a breakfast item; `BurgerOfTheDay.tsx` doesn't check),
+  and a cart saved earlier (kept in the browser; checkout doesn't check again).
+- **Fix:** one check at checkout: "is everything in the cart still available?" (`lib/menuHours.ts`
+  + `is_sold_out`), with a clear message and the item removable. About 30–45 minutes.
 
 ## Suggested order
 

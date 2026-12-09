@@ -162,7 +162,9 @@ Use this file to:
 - **What:** loads all `menu_items`, groups them into Singles, Meal Items, Breakfast, Extras, Sauces, Desserts (A–Z in each). Big cards for singles/meals/breakfast, small cards for extras/sauces/desserts. Empty categories are hidden.
 - **Files:** `components/menu/MenuPage/`
 - **Data:** table `menu_items`
-- **Note:** `FORCE_SHOW_ALL_TIMES = true`, so time-limited items (e.g. breakfast hours) always show (demo setting).
+- **Opening hours:** items with `available_from`/`available_until` (breakfast 07:00–11:00) always stay
+  listed; outside their hours the card is greyed out (see 3.3). Checked against the visitor's own
+  clock, once when the menu loads (`lib/menuHours.ts`).
 - **Check:**
   - [ ] All categories with items appear
   - [ ] Supabase down → "Error: …" message (not a blank page)
@@ -178,13 +180,14 @@ Use this file to:
 - **Auto:** ⬜
 
 ### 3.3 Menu card (big)
-- **What:** badge (Sold Out / Chef's Pick / Most Popular / New / Vegan / Vegetarian, by priority), 3D model (burger stack or GLB) that only loads when the card is near the screen, name, description, price × quantity, −/+ quantity, Add to Cart. Clicking the card opens the item page (singles and meals only, not when sold out).
+- **What:** badge (Sold Out / "Available 07:00–11:00" outside opening hours / Chef's Pick / Most Popular / New / Vegan / Vegetarian, by priority), 3D model (burger stack or GLB) that only loads when the card is near the screen, name, description, price × quantity, −/+ quantity, Add to Cart. Clicking the card opens the item page (singles and meals only, not when sold out).
 - **Files:** `components/menu/MenuCard/`
 - **Check:**
   - [ ] 3D loads as you scroll; no "too many WebGL contexts" crash after scrolling the whole menu
   - [ ] Quantity 3 → Add to Cart → cart shows 3
   - [ ] Sold-out item: badge shown, card doesn't open
-- **Auto:** 🟨 looks only: screenshot test `e2e/visual.spec.ts`
+  - [ ] Breakfast after 11:00: greyed out, "Available 07:00–11:00", buttons disabled (also by keyboard)
+- **Auto:** 🟨 opening hours: `e2e/menu-hours.spec.ts`; looks: screenshot test `e2e/visual.spec.ts`
 
 ### 3.4 Small card
 - **What:** extras/sauces/desserts: 3D GLB, name, price, quantity, Add to Cart.

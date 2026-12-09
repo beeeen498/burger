@@ -8,14 +8,18 @@ import useCartStore from "@/lib/useCartStore";
 import SimpleModelCanvas from "@/components/global/SimpleModelCanvas/SimpleModelCanvas";
 import { MenuItem } from "../MenuPage/MenuPage";
 import { BURGER_CATEGORIES } from "@/lib/menuCategories";
+import { hoursLabel } from "@/lib/menuHours";
 import styles from "./MenuCard.module.scss";
 
 interface MenuCardProps {
   item: MenuItem;
+  closed?: boolean; // outside the item's opening hours (e.g. breakfast after 11:00)
 }
 
-export default function MenuCard({ item }: MenuCardProps) {
+export default function MenuCard({ item, closed = false }: MenuCardProps) {
   const router = useRouter();
+  // -- Sold out or closed: greyed out, buttons disabled --
+  const unavailable = item.is_sold_out || closed;
 
   // ── Cart store ──
   const addItem = useCartStore((state) => state.addItem);
@@ -91,7 +95,7 @@ export default function MenuCard({ item }: MenuCardProps) {
   // ── Clicking the card navigates to the item detail page ──
   const handleCardClick = () => {
     if (
-      !item.is_sold_out &&
+      !unavailable &&
       BURGER_CATEGORIES.includes(item.category)
     ) {
       router.push(`/menu/${item.slug}`);
@@ -102,33 +106,38 @@ export default function MenuCard({ item }: MenuCardProps) {
     <article
       ref={cardRef}
       data-testid="menu-card"
-      className={`${styles.card} ${item.is_sold_out ? styles.soldOut : ""}`}
+      className={`${styles.card} ${unavailable ? styles.soldOut : ""}`}
       onClick={handleCardClick}
     >
       {/* ── Badge ── */}
       {item.is_sold_out && (
         <span className={`${styles.badge} ${styles.isSoldOut}`}>Sold Out</span>
       )}
-      {item.is_chef_pick && !item.is_sold_out && (
+      {closed && !item.is_sold_out && (
+        <span className={`${styles.badge} ${styles.isSoldOut}`}>
+          Available {hoursLabel(item)}
+        </span>
+      )}
+      {item.is_chef_pick && !unavailable && (
         <span className={`${styles.badge} ${styles.chefPick}`}>
           Chef&apos;s Pick
         </span>
       )}
-      {item.is_most_popular && !item.is_sold_out && !item.is_chef_pick && (
+      {item.is_most_popular && !unavailable && !item.is_chef_pick && (
         <span className={`${styles.badge} ${styles.mostPopular}`}>
           Most Popular
         </span>
       )}
       {item.is_new &&
-        !item.is_sold_out &&
+        !unavailable &&
         !item.is_chef_pick &&
         !item.is_most_popular && (
           <span className={`${styles.badge} ${styles.isNew}`}>New</span>
         )}
-      {item.is_vegan && !item.is_sold_out && (
+      {item.is_vegan && !unavailable && (
         <span className={`${styles.badge} ${styles.isVegan}`}>Vegan</span>
       )}
-      {item.is_vegetarian && !item.is_sold_out && !item.is_vegan && (
+      {item.is_vegetarian && !unavailable && !item.is_vegan && (
         <span className={`${styles.badge} ${styles.isVegetarian}`}>
           Vegetarian
         </span>
@@ -165,15 +174,15 @@ export default function MenuCard({ item }: MenuCardProps) {
       {/* ── Quantity controls + add to cart ── */}
       <div className={styles.actions}>
         <div className={styles.quantity}>
-          <button className={styles.qtyBtn} onClick={handleRemove}>
+          <button className={styles.qtyBtn} onClick={handleRemove} disabled={unavailable}>
             −
           </button>
           <span className={styles.qtyNum}>{quantity}</span>
-          <button className={styles.qtyBtn} onClick={handleAdd}>
+          <button className={styles.qtyBtn} onClick={handleAdd} disabled={unavailable}>
             +
           </button>
         </div>
-        <button className={styles.addBtn} onClick={handleAddToCart}>
+        <button className={styles.addBtn} onClick={handleAddToCart} disabled={unavailable}>
           Add to Cart
         </button>
       </div>
