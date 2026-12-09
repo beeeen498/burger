@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas";
 import * as THREE from "three";
@@ -32,20 +32,22 @@ function Cloud({ position, scale, speed, opacity, drift }: CloudProps) {
   const [startOffset] = useState(() => Math.random() * 100); // picked once per cloud
   const offset = useRef(startOffset);
 
-  const material =
-    CLOUD_MATERIAL_TYPE === "toon"
-      ? new THREE.MeshToonMaterial({
-          color: 0xefefef,
-          transparent: true,
-          opacity,
-        })
-      : new THREE.MeshLambertMaterial({
-          color: 0xefefef,
-          transparent: true,
-          opacity,
-        });
-
-  const geometry = new THREE.SphereGeometry(1, 5, 4);
+  // -- Built once per cloud (not on every render), and freed from GPU memory when it unmounts --
+  const material = useMemo(
+    () =>
+      CLOUD_MATERIAL_TYPE === "toon"
+        ? new THREE.MeshToonMaterial({ color: 0xefefef, transparent: true, opacity })
+        : new THREE.MeshLambertMaterial({ color: 0xefefef, transparent: true, opacity }),
+    [opacity],
+  );
+  const geometry = useMemo(() => new THREE.SphereGeometry(1, 5, 4), []);
+  useEffect(
+    () => () => {
+      material.dispose();
+      geometry.dispose();
+    },
+    [material, geometry],
+  );
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;

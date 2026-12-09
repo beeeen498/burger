@@ -10,14 +10,13 @@ Items 29–39 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**27 of 39 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39). **12 open:**
+**28 of 39 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39). **11 open:**
 
 - 🔴 **Visitors notice these: fix first**
   none left
 - 🧹 **Housekeeping: mostly small**
   10 function order ·
-  14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
-  27 3D memory leak
+  14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored
 - 🤔 **Need a decision first**
   22 cart merges versions ⚠️ · 23 small card tilt ⚠️ · 25 texts vs code · 26 unused admin fields ·
   15, 24: "real shop" safety, maybe skip (permanent demo)
@@ -230,11 +229,14 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   page reads them. The challenge stats (2,847 attempts etc.) are hard-coded.
 - The README says the leaderboard is fetched from Supabase. Either show them or remove the fields.
 
-### 27. Challenge clouds rebuild GPU objects every render ⬜
+### 27. Challenge clouds rebuild GPU objects every render ✅ (2026-12-10)
 - **Where:** `components/challenge/ChallengeBurgerScene/ChallengeBurgerScene.tsx` (`Cloud`)
 - **What:** `new MeshToonMaterial(...)` and `new SphereGeometry(...)` run on every render and
   are never disposed. That's a slow memory leak on the GPU.
 - **Fix:** `useMemo` them (and dispose on unmount). No visual change.
+- **Measured first (2026-12-10):** on the live page the GPU buffer count stayed at 20 while idle,
+  scrolling and clicking: nothing makes the clouds re-render, so the leak never really happened.
+  Tidied anyway (`useMemo` + `dispose`) so the code doesn't look like a leak to the next reader.
 
 ### 28. Debug leftovers in production ✅ (2026-12-09)
 - `DevShortcut` (Ctrl+Shift+K) is mounted for every visitor. Fine for a demo, but only
