@@ -470,7 +470,9 @@ Known issues for the whole section: any logged-in user gets in (#4); saves show 
 
 All burgers (any bun, patty, topping) are meshes inside one file. The site loads the simplified copy
 `public/3d-models-lowpoly/burger.glb`; the original stays in `public/3d-models/` (see ADR 0002).
-`lib/modelPaths.ts` decides which folder each model loads from.
+`lib/modelPaths.ts` decides which folder each model loads from; menu cards' database paths
+(`model_path`) go through `resolveModelPath` too. `.vercelignore` keeps the replaced originals
+off Vercel, so a page asking for one gets a 404 there (`e2e/regressions/lowpoly-models-only.spec.ts`).
 Mesh names matter: renaming one in Blender breaks the stacking in `lib/burgerUtils.ts`.
 
 ### Timings worth knowing (for tests)
