@@ -20,7 +20,7 @@ Format:
   `lib/cartAvailability.test.ts`; new `lib/money.test.ts`, `lib/modelPaths.test.ts` (14 tests,
   under a second). `@types/node` 20 → 22 to match Node 22 (Vitest needs it).
 - Learned: unit tests need no build, server or browser: logic gets checked in milliseconds.
-- Next: a test for `resolveModelPath` once `chore/vercelignore` is merged (it lives there).
+  Also `resolveModelPath` (menu cards' database paths, from #40).
 
 ## 2026-12-09 — Checkout blocks sold-out and closed items (health check #39)
 
