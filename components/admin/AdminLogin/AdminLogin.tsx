@@ -35,8 +35,6 @@ export default function AdminLogin() {
       return;
     }
 
-    console.log("LOGIN SUCCESS");
-
     // -- Success — go to dashboard --
     window.location.href = "/admin";
   };
