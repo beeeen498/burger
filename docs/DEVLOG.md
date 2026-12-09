@@ -13,6 +13,16 @@ Format:
 
 ---
 
+## 2026-12-09 — Checkout blocks sold-out and closed items (health check #39)
+
+- Built: checkout asks the database again (on open and on Place Order, 8 s limit) whether the
+  bag's menu items are sold out or closed; blocked items show the reason + Remove, Place Order
+  stays disabled. Files: `lib/cartAvailability.ts`, `CheckoutPage`, test
+  `e2e/checkout-availability.spec.ts`; `e2e/helpers.ts` answers the new request by default.
+- Learned: supabase-js retries failed reads after a pause (setTimeout). With Playwright's paused
+  clock that pause never ends, so an unrecorded request hangs instead of failing.
+- Next: Vitest for the plain logic (`lib/menuHours.ts`, `lib/cartAvailability.ts`).
+
 ## 2026-12-09 — Breakfast hours: greyed out instead of hidden
 
 - Built: the menu's `FORCE_SHOW_ALL_TIMES` demo switch is gone. Breakfast (07:00–11:00, from the

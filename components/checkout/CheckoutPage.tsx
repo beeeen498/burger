@@ -2,17 +2,50 @@
 
 import { supabase } from "@/lib/supabase";
 import { toCents } from "@/lib/money";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import useOrderStore from "@/lib/useOrderStore";
 import Link from "next/link";
 import Header from "../global/Header/Header";
-import useCartStore from "@/lib/useCartStore";
+import useCartStore, { type CartItem } from "@/lib/useCartStore";
+import {
+  AVAILABILITY_COLUMNS,
+  findUnavailable,
+  menuItemId,
+  type Unavailable,
+} from "@/lib/cartAvailability";
 import BackgroundCanvas from "../global/BackgroundCanvas/BackgroundCanvas";
 import styles from "./CheckoutPage.module.scss";
 
+// -- Longest wait for the availability check (never let checkout hang on the database) --
+const AVAILABILITY_TIMEOUT = 8000;
+
+// -- Ask the database which cart items can't be ordered right now (sold out / closed) --
+// If the check itself fails, nothing is blocked: a broken check must not stop orders.
+async function checkAvailability(cart: CartItem[]): Promise<Unavailable[]> {
+  const ids = [...new Set(cart.map((item) => menuItemId(item.id)).filter((id) => id !== null))];
+  if (ids.length === 0) return [];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AVAILABILITY_TIMEOUT);
+  try {
+    const { data, error } = await supabase
+      .from("menu_items")
+      .select(AVAILABILITY_COLUMNS)
+      .in("id", ids)
+      .abortSignal(controller.signal);
+    if (error) throw error;
+    return findUnavailable(cart.map((item) => item.id), data ?? [], new Date());
+  } catch (err) {
+    console.warn("Availability check failed; the order is not blocked:", err);
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const CheckoutPage = () => {
   const { items } = useCartStore();
+  const removeItem = useCartStore((state) => state.removeItem);
   const router = useRouter();
   const { setOrderData } = useOrderStore();
 
@@ -29,6 +62,31 @@ const CheckoutPage = () => {
   // ── Tip selection ──
   const [tipPercent, setTipPercent] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState("");
+
+  // ── Items that can't be ordered right now: checked when the page opens and on Place Order ──
+  const [unavailable, setUnavailable] = useState<Unavailable[]>([]);
+  const cartIds = items.map((item) => item.id).join(",");
+  useEffect(() => {
+    let cancelled = false;
+    checkAvailability(useCartStore.getState().items).then((result) => {
+      if (!cancelled) setUnavailable(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cartIds]);
+  const blockedReason = (cartId: string) => {
+    const found = unavailable.find((u) => u.cartId === cartId);
+    if (!found) return null;
+    if (found.reason === "sold_out") return "Sold out";
+    if (found.reason === "removed") return "No longer on the menu";
+    return `Not available now (${found.hours})`;
+  };
+  const hasBlocked = items.some((item) => blockedReason(item.id) !== null);
+  // -- Shown by Place Order while something is blocked (goes away once it's removed) --
+  const blockedMessage = hasBlocked
+    ? "Some items can't be ordered right now. Remove them from Your Order to continue."
+    : "";
 
   // ── Calculate subtotal from cart items ──
   const subtotal = toCents(
@@ -181,14 +239,29 @@ const CheckoutPage = () => {
               <div className={styles.summary}>
                 <h2>Your Order</h2>
 
-                {items.map((item) => (
-                  <div key={item.id}>
-                    <span>
-                      {item.name} x{item.quantity}
-                    </span>
-                    <span>${(item.price * item.quantity).toFixed(2)}</span>
-                  </div>
-                ))}
+                {items.map((item) => {
+                  const reason = blockedReason(item.id);
+                  return (
+                    <div key={item.id}>
+                      <span>
+                        {item.name} x{item.quantity}
+                        {reason && <small className={styles.blockedReason}>{reason}</small>}
+                      </span>
+                      {reason ? (
+                        <button
+                          className={styles.removeBtn}
+                          onClick={() => removeItem(item.id)}
+                          disabled={placing}
+                          aria-label={`Remove ${item.name}`}
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <span>${(item.price * item.quantity).toFixed(2)}</span>
+                      )}
+                    </div>
+                  );
+                })}
 
                 <div>
                   <span>Subtotal</span>
@@ -603,6 +676,14 @@ const CheckoutPage = () => {
                           setPlacing(true);
                           setOrderError("");
 
+                          // ── Check again: time has passed since the page opened ──
+                          const blocked = await checkAvailability(items);
+                          if (blocked.length > 0) {
+                            setUnavailable(blocked);
+                            setPlacing(false);
+                            return;
+                          }
+
                           // ── Generate a random order number ──
                           // eslint-disable-next-line react-hooks/purity -- runs on click, not while drawing
                           const orderNumber = `SMSHD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
@@ -676,15 +757,15 @@ const CheckoutPage = () => {
                           router.push("/order-confirmation");
                         }
                       }}
-                      disabled={placing}
+                      disabled={placing || hasBlocked}
                     >
                       {placing
                         ? "Placing order…"
                         : `Place Order — $${total.toFixed(2)}`}
                     </button>
-                    {orderError && (
+                    {(orderError || blockedMessage) && (
                       <p role="alert" className={styles.error}>
-                        {orderError}
+                        {orderError || blockedMessage}
                       </p>
                     )}
                   </div>

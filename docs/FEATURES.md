@@ -299,16 +299,18 @@ Use this file to:
   - **Promo code:** checked against `restaurant_settings.promo_code` → "% off applied!" or an error
   - **Totals:** subtotal − discount + delivery ($5, free from $30, none for pickup) + tip
   - "Proceed to Payment" → payment section: Google Pay / Apple Pay / PayPal buttons are demo alerts; card form auto-formats the number (shows Visa/Mastercard/Amex), MM/YY, 3-digit CVV
+  - **Availability:** when the page opens and again on Place Order, menu items in the bag (Burger of the Day too) are checked in the database: sold out or outside opening hours → "Sold out" / "Not available now (07:00–11:00)" + Remove, and Place Order stays disabled. If the check fails (8 s limit), the order is not blocked
   - **Place Order:** saves to Supabase `orders` (with `user_id` if logged in), stores the order in sessionStorage, goes to `/order-confirmation`
-- **Files:** `components/checkout/CheckoutPage.tsx`, `lib/useOrderStore.ts`
-- **Data:** `orders`, `restaurant_settings` (promo)
+- **Files:** `components/checkout/CheckoutPage.tsx`, `lib/useOrderStore.ts`, `lib/cartAvailability.ts`
+- **Data:** `orders`, `restaurant_settings` (promo), `menu_items` (availability)
 - **Check:**
   - [ ] Empty fields → friendly errors
   - [ ] Pickup → address fields hidden, no delivery fee
   - [ ] Promo valid/invalid
   - [ ] Card "4…" → "Visa" label
   - [ ] Place order → confirmation page; order appears in Admin → Orders
-- **Auto:** 🟨 screenshot (empty checkout) + click-through `e2e/flows.spec.ts` (pickup, promo, card, Place Order with the save faked; desktop). Not yet: delivery, tips, wrong promo, form errors
+  - [ ] Coffee in the bag after 11:00 → "Not available now", Remove, then Place Order works
+- **Auto:** 🟨 screenshot (empty checkout) + click-through `e2e/flows.spec.ts` (pickup, promo, card, Place Order with the save faked; desktop); availability `e2e/checkout-availability.spec.ts`. Not yet: delivery, tips, wrong promo, form errors
 - **Known issues:** failed save still goes to confirmation; double-click can create 2 orders (#19)
 
 ---

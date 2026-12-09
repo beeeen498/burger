@@ -1,5 +1,6 @@
+import { AVAILABILITY_COLUMNS } from "../lib/cartAvailability";
 import path from "node:path";
-import { test as base, expect, type Locator, type Page, type Request } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type Request, type Route } from "@playwright/test";
 
 // ----- Shared test setup -----
 // Every test imports `test` from here instead of "@playwright/test",
@@ -22,6 +23,15 @@ export const test = base.extend<{ fakeBackend: void }>({
         notFound: "abort",
       });
 
+      // -- Checkout's availability check isn't in the recording: answer "every item is available".
+      //    (Unanswered, the database library retries after a pause, which never ends on a
+      //    paused clock.) Tests about it set their own answer (e2e/checkout-availability.spec.ts) --
+      await page.route(isAvailabilityCheck, (route) =>
+        route.fulfill({
+          json: askedIds(route).map((id) => ({ id, is_sold_out: false, available_from: null, available_until: null })),
+        }),
+      );
+
       // -- Live updates (Realtime) switched off: the socket opens but never sends anything --
       await page.routeWebSocket(/supabase\.co\/realtime\//, () => {});
 
@@ -35,6 +45,17 @@ export const test = base.extend<{ fakeBackend: void }>({
 });
 
 export { expect };
+
+// -- Checkout's availability check (menu_items with exactly these columns) --
+export function isAvailabilityCheck(url: URL) {
+  return url.pathname.endsWith("/menu_items") && url.searchParams.get("select") === AVAILABILITY_COLUMNS;
+}
+
+// -- The menu item ids it asks about ("id=in.(a,b)") --
+export function askedIds(route: Route): string[] {
+  const filter = new URL(route.request().url()).searchParams.get("id") ?? "";
+  return filter.replace(/^in\.\(|\)$/g, "").split(",").filter(Boolean);
+}
 
 const LOADING_SCREEN = '[data-testid="loading-screen"]';
 
