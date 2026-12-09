@@ -234,15 +234,12 @@ const ScrollIndicator = () => {
 // ── Hero section ──────────────────────────────────────
 export default function Hero() {
   const [clickCount, setClickCount] = useState(0);
-  const [alreadyCompleted, setAlreadyCompleted] = useState(false);
+  // ── Read once at the start: did this visitor already find the code? ──
+  // Only used on click (not drawn), so the server's "false" can't cause a mismatch.
+  const [alreadyCompleted] = useState(
+    () => typeof window !== "undefined" && localStorage.getItem(LS_BURGER_CLICKED) === "yes",
+  );
   const [showCodeReveal, setShowCodeReveal] = useState(false);
-
-  // ── Check localStorage on mount ──
-  useEffect(() => {
-    if (localStorage.getItem(LS_BURGER_CLICKED) === "yes") {
-      setAlreadyCompleted(true);
-    }
-  }, []);
 
   // ── Handle burger click ──
   const handleBurgerClick = useCallback(() => {

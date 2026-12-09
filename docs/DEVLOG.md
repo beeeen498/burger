@@ -23,6 +23,38 @@ Format:
 - Learned: a function that takes the time as an argument (`isOpenAt(item, now)`) is easy to test.
 - Next: menu screenshots in CI change (tests run at 13:00, so breakfast is closed there): re-make.
 
+## 2026-12-09 — Lint in CI
+
+- Built: CI runs `pnpm lint` after the type check; an error fails the pull request (warnings
+  don't, 31 left). Files: `.github/workflows/ci.yml`, README.
+- Learned: lint at 0 only stays at 0 if CI checks it on every change.
+
+## 2026-12-09 — Debug leftovers removed (health check #28)
+
+- Built: removed `console.log("LOGIN SUCCESS")` (AdminLogin) and the Ctrl+Shift+K shortcut's
+  console message (DevShortcut). The shortcut itself stays: tests and the README screenshot
+  script use it on the production build.
+- Next: the menu's `FORCE_SHOW_ALL_TIMES` switch becomes greyed-out breakfast cards outside
+  07:00–11:00 (`feat/breakfast-hours`).
+
+## 2026-12-09 — CI on Linux, lint at 0, Vercel storage
+
+- Built: CI moved from macOS to Linux (#38): macOS runners failed to start 4 times. The 12
+  approved screenshots were re-made on Linux and compared with the Mac ones by eye first;
+  screenshot tests now run in CI only, and a "Run workflow" button makes new ones.
+  #37 merged (lint 65 → 33). React hook rules fixed (33 → 0): shared `lib/useIsClient` and
+  `lib/useSecretMenuActive` (useSyncExternalStore) replace copied effects; the loading screen,
+  admin drawer and whisper popup adjust state while drawing; 3D scenes read the camera via
+  `get()`. The secret-menu banner now shows as soon as the code is entered (owner's choice).
+  Sticky header test now waits until the header matches (failed 1 in 24 under load).
+- Learned: lint can't tell an on-click function from drawing code: those few lines are marked
+  with a reason instead of hidden. Vercel Hobby has 10 GB deployment storage for the whole
+  account; every push makes a deployment (~34 MB of `public/` each).
+- Problems: Vercel storage hit 100% (115 deployments). Retention policy set short on smashd and
+  thecontaineronline. Merges wait until usage is back under 10 GB.
+- Next: merge the hook-rules PR; leave unused original models out of Vercel uploads
+  (`.vercelignore`); lint in CI; Vitest.
+
 ## 2026-12-08 — Faster first load: low-poly 3D models
 
 - Built: simplified copies of burger.glb, onion_rings_extra.glb and nuggets_extra.glb in

@@ -9,6 +9,7 @@ import { HiOutlineShoppingBag } from "react-icons/hi2";
 import { HiOutlineMenu } from "react-icons/hi";
 import Nav from "@/components/global/Header/Nav/Nav";
 import MobileMenu from "@/components/global/Header/MobileMenu/MobileMenu";
+import { useIsClient } from "@/lib/useIsClient";
 import styles from "./StickyHeader.module.scss";
 import { usePathname } from "next/navigation";
 import useCartStore from "@/lib/useCartStore";
@@ -21,7 +22,7 @@ const StickyHeader = () => {
   const logoRef = useRef<HTMLHeadingElement>(null);
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient(); // the cart badge needs the saved cart (browser only)
 
   // ── Cart store ──
   const { items, toggleCart } = useCartStore();
@@ -30,10 +31,6 @@ const StickyHeader = () => {
 
   // ── Total number of items in the cart ──
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 

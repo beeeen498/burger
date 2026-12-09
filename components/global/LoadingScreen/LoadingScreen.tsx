@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLoadingStore } from "@/store/useLoadingStore";
 import styles from "./LoadingScreen.module.scss";
@@ -19,14 +19,15 @@ export default function LoadingScreen() {
   const isPageReady = useLoadingStore((state) => state.isPageReady);
 
   // ── tracks whether first load has completed ──
-  const firstLoadDone = useRef(false);
-  const prevPathname = useRef(pathname);
+  const [firstLoadDone, setFirstLoadDone] = useState(false);
+  // Effects read the latest value without re-running when it changes
+  const isFirstLoadDone = useEffectEvent(() => firstLoadDone);
 
   // ---------- first load: hide after min time ----------
   useEffect(() => {
     const timer = setTimeout(() => {
       setVisible(false);
-      firstLoadDone.current = true;
+      setFirstLoadDone(true);
     }, MIN_DISPLAY_TIME);
 
     return () => clearTimeout(timer);
@@ -34,12 +35,12 @@ export default function LoadingScreen() {
 
   // ---------- route changes: show loading, then hide ----------
   useEffect(() => {
-    if (!firstLoadDone.current) return;
+    if (!isFirstLoadDone()) return;
 
     // ── Scroll to top on every route change ──
     window.scrollTo(0, 0);
 
-    setVisible(true);
+    // (The loader was already shown while drawing: see "catch route change" below)
 
     // ── Only hide after min time AND page is ready ──
     const timer = setTimeout(() => {
@@ -51,20 +52,25 @@ export default function LoadingScreen() {
     return () => clearTimeout(timer);
   }, [pathname]);
 
+  // These two are adjusted while drawing (React's pattern for "state follows a changing
+  // value"): no extra render, and no frame of the new page before the loader shows.
+
   // ---------- page ready after nav min time ----------
-  useEffect(() => {
-    if (!firstLoadDone.current) return;
-    if (isPageReady) {
+  const [prevIsPageReady, setPrevIsPageReady] = useState(isPageReady);
+  if (isPageReady !== prevIsPageReady) {
+    setPrevIsPageReady(isPageReady);
+    if (firstLoadDone && isPageReady) {
       setVisible(false);
     }
-  }, [isPageReady]);
+  }
 
   // ---------- catch route change immediately (no flash) ----------
   // The path is always tracked, also during the first load: a redirect in the first
   // 1.5 s (e.g. /secret-menu → /menu) used to be "seen" later and show the loader forever.
-  if (pathname !== prevPathname.current) {
-    prevPathname.current = pathname;
-    if (firstLoadDone.current && !visible) {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (firstLoadDone && !visible) {
       setVisible(true);
     }
   }

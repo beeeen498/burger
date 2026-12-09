@@ -10,17 +10,17 @@ Items 29–39 were found later by the tests and preview checks (2026-12-05).
 
 ## At a glance (updated 2026-12-05)
 
-**23 of 39 done** (1, 2, 3, 4, 5, 7, 9, 11, 12, 13, 18, 19, 21, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38). **15 open:**
+**26 of 39 done** (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 18, 19, 21, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38). **13 open:**
 
 - 🔴 **Visitors notice these: fix first**
   none left
 - 🧹 **Housekeeping: mostly small**
-  6 lint errors · 10 function order ·
+  10 function order ·
   14 `.env.example` · 16 pin Node · 17 docs (almost done) · 20 Supabase errors ignored ·
-  27 3D memory leak · 28 debug leftovers · 39 closed/sold-out items still orderable
+  27 3D memory leak · 39 closed/sold-out items still orderable
 - 🤔 **Need a decision first**
   22 cart merges versions ⚠️ · 23 small card tilt ⚠️ · 25 texts vs code · 26 unused admin fields ·
-  8 shrink 3D models (risky) · 15, 24: "real shop" safety, maybe skip (permanent demo)
+  15, 24: "real shop" safety, maybe skip (permanent demo)
 
 Keep this list in step with the ✅ marks below when an item is closed.
 
@@ -92,7 +92,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - Most go away by updating `next` 16.2.4 → 16.5.x (which also updates `eslint-config-next`) and `zod` → 4.6.6+.
 - Never use `--force`. Run `npm audit` again after updating.
 
-### 6. Lint: 70 errors ⬜
+### 6. Lint: 70 errors ✅ (2026-12-09, PRs #37 and #39: 0 errors)
 - 11 errors and ~1,000 warnings come from `public/draco/*`, library files that lint
   shouldn't check. Add `"public/draco/**"` to `globalIgnores` in `eslint.config.mjs`.
 - The remaining ~59 errors are in our components:
@@ -113,7 +113,7 @@ Status key: ⬜ open · ✅ fixed (with a link to the DEBUG or DEVLOG entry)
 - **Fix:** keep `pnpm-lock.yaml`, delete `package-lock.json`, and add
   `"packageManager"` to `package.json`.
 
-### 8. Heavy, uncompressed 3D models ⬜
+### 8. Heavy, uncompressed 3D models ✅ (2026-12-09, PRs #36 and #40: low-poly copies, ADR 0002)
 - `public/3d-models/` is 28 MB. `burger.glb` (7.2 MB) and `onion_rings_extra.glb` (7.5 MB)
   are not Draco- or meshopt-compressed.
 - Slow first load on phones, and it uses up Vercel bandwidth.
@@ -236,10 +236,14 @@ Found by reading every component for [FEATURES.md](../FEATURES.md).
   are never disposed. That's a slow memory leak on the GPU.
 - **Fix:** `useMemo` them (and dispose on unmount). No visual change.
 
-### 28. Debug leftovers in production ⬜
+### 28. Debug leftovers in production ✅ (2026-12-09)
 - `DevShortcut` (Ctrl+Shift+K) is mounted for every visitor. Fine for a demo, but only
   render it in development if you don't want visitors to skip the trail.
-- `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`.
+  **Decision:** kept on purpose: the e2e tests and the README screenshot script use it on the
+  production build. Only its console message was removed.
+- `console.log("LOGIN SUCCESS")` in `AdminLogin.tsx`: removed.
+- `FORCE_SHOW_ALL_TIMES` (menu ignored opening hours): replaced by greyed-out breakfast cards
+  outside their hours (branch `feat/breakfast-hours`).
 
 ### 29. One loading 3D model blanks the whole page ✅ (2026-12-08, PR #25)
 - **Found by:** the screenshot tests (2026-12-05).

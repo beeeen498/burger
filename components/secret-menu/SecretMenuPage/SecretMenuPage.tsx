@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { isSecretMenuActive } from "@/lib/secretMenuUtils";
 import { useLoadingStore } from "@/store/useLoadingStore";
+import { useIsClient } from "@/lib/useIsClient";
 import MatrixRain from "../MatrixRain/MatrixRain";
 import Header from "@/components/global/Header/Header";
 import CountdownTimer from "../CountdownTimer/CountdownTimer";
@@ -12,7 +13,9 @@ import styles from "./SecretMenuPage.module.scss";
 
 export default function SecretMenuPage() {
   const router = useRouter();
-  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+  // ── Access is checked once, when the page opens (the server can't see localStorage) ──
+  const isClient = useIsClient();
+  const [hasAccess] = useState(() => typeof window !== "undefined" && isSecretMenuActive());
   const [expiryPhase, setExpiryPhase] = useState<
     "active" | "glitch" | "fadeout" | "message"
   >("active");
@@ -24,17 +27,16 @@ export default function SecretMenuPage() {
     setPageReady(false);
   }, []);
 
-  // ── Check access on mount — block page if expired or never unlocked ──
+  // ── Block the page if access expired or was never unlocked ──
   useEffect(() => {
-    if (!isSecretMenuActive()) {
+    if (!hasAccess) {
       window.dispatchEvent(new Event("secretMenuExpired"));
       setPageReady(true);
       router.push("/menu");
       return;
     }
-    setHasAccess(true);
     setPageReady(true);
-  }, [router, setPageReady]);
+  }, [hasAccess, router, setPageReady]);
 
   // ── Expiry sequence — glitch → fade → message → redirect ──
   const handleExpire = useCallback(() => {
@@ -57,7 +59,7 @@ export default function SecretMenuPage() {
   }, [router]);
 
   // ── Don't render anything until access is confirmed ──
-  if (hasAccess === null) return null;
+  if (!isClient || !hasAccess) return null;
 
   return (
     <main
