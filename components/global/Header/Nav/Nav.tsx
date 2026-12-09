@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isSecretMenuActive } from "@/lib/secretMenuUtils";
+import { useSecretMenuActive } from "@/lib/useSecretMenuActive";
 import styles from "./Nav.module.scss";
 
 // ── localStorage key ──────────────────────────────────
@@ -11,29 +10,7 @@ const LS_SECRET_UNLOCKED = "secretMenu_unlocked";
 
 const Nav = () => {
   const pathname = usePathname();
-  const [showSecret, setShowSecret] = useState(false);
-
-  useEffect(() => {
-    setShowSecret(isSecretMenuActive());
-
-    const handleExpired = () => setShowSecret(false);
-    window.addEventListener("secretMenuExpired", handleExpired);
-
-    // ── Show the link as soon as the code is entered (sent by SecretLock) ──
-    const handleUnlocked = () => setShowSecret(true);
-    window.addEventListener("secretMenuUnlocked", handleUnlocked);
-
-    // ── Re-check every 30 seconds in case timer expired ──
-    const interval = setInterval(() => {
-      if (!isSecretMenuActive()) setShowSecret(false);
-    }, 3000);
-
-    return () => {
-      window.removeEventListener("secretMenuExpired", handleExpired);
-      window.removeEventListener("secretMenuUnlocked", handleUnlocked);
-      clearInterval(interval);
-    };
-  }, [pathname]);
+  const showSecret = useSecretMenuActive();
 
   return (
     <nav className={styles.nav}>

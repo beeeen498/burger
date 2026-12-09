@@ -21,19 +21,18 @@ async function onScreen(page: Page, selector: string) {
   });
 }
 
-// -- Same as onScreen, once the element has stopped moving --
-// The slide is a 0.3 s CSS transition, and starting it can take a while when the machine
-// is busy with 3D. So read until two readings 0.5 s apart agree (at most ~10 s).
-async function settledOnScreen(page: Page, selector: string) {
-  let last: boolean | null = null;
-  for (let i = 0; i < 20; i++) {
+// -- Wait until the element is (or isn't) on screen, then check it stays that way --
+// The slide is a 0.3 s CSS transition, and starting it can take seconds when the machine is
+// busy with 3D. (Two equal readings in a row weren't enough: a slide that hadn't started
+// yet looked "settled" in the old position.)
+async function expectOnScreen(page: Page, selector: string, expected: boolean, message: string) {
+  const reading = async () => {
     await advance(page, 100);
-    await page.waitForTimeout(500);
-    const now = await onScreen(page, selector);
-    if (now === last) return now;
-    last = now;
-  }
-  throw new Error(`${selector} kept changing for 10 s`);
+    return onScreen(page, selector);
+  };
+  await expect.poll(reading, { message, timeout: 15_000, intervals: [250] }).toBe(expected);
+  await page.waitForTimeout(1000);
+  expect(await reading(), `${message} (changed again after 1 s)`).toBe(expected);
 }
 
 for (const { path, readyText } of PAGES) {
@@ -48,9 +47,11 @@ for (const { path, readyText } of PAGES) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
       const mainVisible = await onScreen(page, '[data-testid="main-header"]');
 
-      const stickyVisible = await settledOnScreen(page, '[data-testid="sticky-header"]');
-      expect(stickyVisible, `scrolled ${y}px, main header visible: ${mainVisible}`).toBe(
+      await expectOnScreen(
+        page,
+        '[data-testid="sticky-header"]',
         !mainVisible,
+        `scrolled ${y}px, main header visible: ${mainVisible}`,
       );
     }
   });

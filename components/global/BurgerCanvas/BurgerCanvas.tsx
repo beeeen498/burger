@@ -127,7 +127,8 @@ function BurgerScene({
 
   // Load the shared GLB model that contains all ingredient meshes
   const { scene } = useGLTF(BURGER_MODEL_PATH);
-  const { camera } = useThree();
+  // The camera is read inside effects through get(): changing a value a hook returned breaks React's rules
+  const getThree = useThree((state) => state.get);
 
   useEffect(() => {
     // Walk through every object in the GLB scene and extract the meshes by name
@@ -184,6 +185,7 @@ function BurgerScene({
     const stackTop = totalBox.max.y;
 
     // moving burgers on y axis
+    const camera = getThree().camera;
     camera.position.set(0, stackBottom + cameraOffset, 120);
     (camera as THREE.PerspectiveCamera).fov = 15;
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
@@ -195,7 +197,7 @@ function BurgerScene({
 
     // ── Signal that the scene is ready ──
     onReady();
-  }, [scene, ingredients]);
+  }, [scene, ingredients, getThree]);
 
   // ── Slow spin when enabled ──
   useFrame(() => {

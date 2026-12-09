@@ -44,11 +44,10 @@ export default function WhisperPopup() {
   }, [pathname])
 
   // ── Hide if user navigates away from allowed pages ──
-  useEffect(() => {
-    if (isVisible && !isAllowedPage(pathname)) {
-      setIsVisible(false)
-    }
-  }, [pathname, isVisible])
+  // (adjusted while drawing, React's pattern for "state follows a prop": no extra render)
+  if (isVisible && !isAllowedPage(pathname)) {
+    setIsVisible(false)
+  }
 
   // ── "Yes 🤫" — save to localStorage, show the hint ──
   const handleYes = () => {

@@ -18,16 +18,9 @@ export default function CountdownTimer({ onExpire }: CountdownTimerProps) {
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    // ── Read unlock timestamp ──
+    // ── Read unlock timestamp (none = already expired) ──
     const unlockedAt = localStorage.getItem(LS_UNLOCK_TIME);
-    if (!unlockedAt) {
-      setExpired(true);
-      onExpire?.();
-      return;
-    }
-
-    // ── Calculate remaining time ──
-    const expiresAt = new Date(unlockedAt).getTime() + ACCESS_DURATION;
+    const expiresAt = unlockedAt ? new Date(unlockedAt).getTime() + ACCESS_DURATION : 0;
 
     let intervalId: NodeJS.Timeout | null = null;
 
@@ -45,10 +38,12 @@ export default function CountdownTimer({ onExpire }: CountdownTimerProps) {
       setTimeLeft(remaining);
     };
 
-    tick();
+    // First tick right after this effect (not inside it), then every second
+    const firstTick = setTimeout(tick, 0);
     intervalId = setInterval(tick, 1000);
 
     return () => {
+      clearTimeout(firstTick);
       if (intervalId) clearInterval(intervalId);
     };
   }, [onExpire]);

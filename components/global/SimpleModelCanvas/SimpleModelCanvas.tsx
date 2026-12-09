@@ -5,6 +5,7 @@ import SafeCanvas from "@/components/global/SafeCanvas/SafeCanvas"
 import { useGLTF } from "@react-three/drei"
 import * as THREE from "three"
 import { useMemo, useState, useEffect, useRef } from "react"
+import { resolveModelPath } from "@/lib/modelPaths"
 import styles from "./SimpleModelCanvas.module.scss"
 
 interface SimpleModelCanvasProps {
@@ -53,7 +54,9 @@ function Model({ modelPath, scale = 1, rotation = [0, 0, 0] }: SimpleModelCanvas
   )
 }
 
-export default function SimpleModelCanvas({ modelPath, scale = 1, rotation }: SimpleModelCanvasProps) {
+export default function SimpleModelCanvas({ modelPath: requestedPath, scale = 1, rotation }: SimpleModelCanvasProps) {
+  // Database paths point at /3d-models; this picks the low-poly copy where there is one
+  const modelPath = resolveModelPath(requestedPath)
   const [modelExists, setModelExists] = useState<boolean | null>(null)
 
   // ── Check if the model file actually exists before trying to load it ──
