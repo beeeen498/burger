@@ -13,6 +13,15 @@ Format:
 
 ---
 
+## 2026-12-09 — Unit tests with Vitest
+
+- Built: Vitest 5 (`pnpm test:unit`, `vitest.config.ts`: only `lib/**/*.test.ts`), runs in CI
+  after the type check. Logic tests moved out of Playwright: `lib/menuHours.test.ts`,
+  `lib/cartAvailability.test.ts`; new `lib/money.test.ts`, `lib/modelPaths.test.ts` (14 tests,
+  under a second). `@types/node` 20 → 22 to match Node 22 (Vitest needs it).
+- Learned: unit tests need no build, server or browser: logic gets checked in milliseconds.
+- Next: a test for `resolveModelPath` once `chore/vercelignore` is merged (it lives there).
+
 ## 2026-12-09 — Checkout blocks sold-out and closed items (health check #39)
 
 - Built: checkout asks the database again (on open and on Place Order, 8 s limit) whether the
