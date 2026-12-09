@@ -55,6 +55,10 @@ jobs:
       - name: Type check
         run: pnpm exec tsc --noEmit
 
+      # -- Errors fail the check (e.g. React hook rules: those are real crashes); warnings don't --
+      - name: Lint
+        run: pnpm lint
+
       - name: Build
         run: pnpm build
 

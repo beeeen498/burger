@@ -13,6 +13,12 @@ Format:
 
 ---
 
+## 2026-12-09 — Lint in CI
+
+- Built: CI runs `pnpm lint` after the type check; an error fails the pull request (warnings
+  don't, 31 left). Files: `.github/workflows/ci.yml`, README.
+- Learned: lint at 0 only stays at 0 if CI checks it on every change.
+
 ## 2026-12-09 — Debug leftovers removed (health check #28)
 
 - Built: removed `console.log("LOGIN SUCCESS")` (AdminLogin) and the Ctrl+Shift+K shortcut's
